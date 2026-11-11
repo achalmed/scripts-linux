@@ -115,6 +115,41 @@ def test_alerta_ram_aplicar_fuera_de_lugar(entorno):
                         home.parent, trabajo, env, rc_esperado=(2,))
 
 
+@requiere("snap")
+@pytest.mark.parametrize("sub", ["estado", "limpiar", "instalar", "desinstalar"])
+def test_snaps_viejos_sin_aplicar(entorno, sub):
+    """Sin ``--aplicar``, snaps_viejos solo lee ``snap list --all`` y muestra lo que haría."""
+    home, trabajo, env = entorno
+    correr_sin_escribir(["bash", str(REPO / "script_snaps_viejos" / "main.sh"), sub], home.parent, trabajo, env)
+
+
+def test_snaps_viejos_aplicar_sin_confirmar(entorno):
+    """``estado --aplicar`` es un error de argumentos; ``limpiar --aplicar`` sin terminal ni ``--si`` no retira nada."""
+    home, trabajo, env = entorno
+    main = str(REPO / "script_snaps_viejos" / "main.sh")
+    correr_sin_escribir(["bash", main, "estado", "--aplicar"], home.parent, trabajo, env, rc_esperado=(2,))
+    if shutil.which("snap"):
+        correr_sin_escribir(["bash", main, "limpiar", "--aplicar"], home.parent, trabajo, env, rc_esperado=(0, 2))
+
+
+def test_snaps_viejos_cuales_son_viejas():
+    """Una revisión es vieja si la columna Notes (la última) dice «disabled», sola o con otras notas."""
+    muestra = (
+        "Name     Version  Rev    Tracking       Publisher   Notes\n"
+        "core24   20260824 2124   latest/stable  canonical**  base,disabled\n"
+        "core24   20261001 2200   latest/stable  canonical**  base\n"
+        "firefox  158.0-2  9057   latest/stable  mozilla**    disabled\n"
+        "firefox  159.0-1  9137   latest/stable  mozilla**    -\n"
+        "disabled 1.0      7      latest/stable  alguien      -\n"
+    )
+    suite = REPO / "script_snaps_viejos"
+    r = subprocess.run(["bash", "-c", f'source "{suite}/config.sh"; source "{suite}/lib/logger.sh"; '
+                        f'source "{suite}/lib/snaps.sh"; revisiones_viejas -'],
+                       input=muestra, capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.split("\n")[:-1] == ["core24 2124", "firefox 9057"]
+
+
 # --------------------------------------------------------------------------- multimedia
 
 # Las de audio, video, transcripción y fotos viven desde el 2026-10-31 en raphi (backends/ y su motor); su prueba de

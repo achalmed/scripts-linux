@@ -1,0 +1,11 @@
+# snaps-viejos.service — GENERADO por scripts-linux/script_snaps_viejos (main.sh instalar); no editar aquí.
+[Unit]
+Description=Retira las revisiones viejas (deshabilitadas) de los snaps
+Wants=snapd.service
+After=snapd.service
+
+[Service]
+Type=oneshot
+ExecStart=@AYUDANTE@
+Nice=10
+IOSchedulingClass=idle
