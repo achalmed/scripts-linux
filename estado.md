@@ -1,7 +1,7 @@
 ---
 tipo: estado
 estado: activo
-actualizado: 2026-10-31
+actualizado: 2026-11-10
 ---
 # estado.md — scripts-linux (repo `scripts_for_linux`)
 
@@ -13,6 +13,7 @@ ni del despacho en esta página.
 
 | fecha | qué | dónde se ve |
 |---|---|---|
+| 2026-11-10 | **`script_snaps_viejos`**: lista las revisiones viejas (deshabilitadas) de los snaps con su tamaño, las retira con sudo y pregunta, o instala `snaps-viejos.timer`, semanal y del sistema, que corre una copia autónoma del ayudante en `/usr/local/sbin`. Falta que el autor lo active con `main.sh instalar --aplicar` | `script_snaps_viejos/README.md`; `tests/run.sh -k snaps_viejos` (6) |
 | 2026-10-31 | Las herramientas de medios (descarga de video, Whisper, fotos) pasan a `raphi` con su historia; el conversor de audio se retira (lo hace `raphi convertir_audio`) | `docs/decisiones.md` §2.7; `raphi/tests/test_backends_medios.py` |
 | 2026-10-31 | **`script_alerta_ram`**, lista viva: la ventana para cerrar apps (PyQt6, `lib/lista_viva.py`) actualiza cada segundo la RAM y su tendencia, y cada 2 s la RAM de cada app y cuánto creció; sigue abierta tras cerrar para ver bajar la RAM. Subcomando `apps`; `kdialog` queda de respaldo | `script_alerta_ram/README.md`; `docs/decisiones.md` §3.5; `tests/run.sh` (48, 2 omitidas) |
 | 2026-10-27 | **`script_alerta_ram`**, ajuste: la ventana para cerrar apps se abre en el 92 % o ante una subida brusca, mide cada 2 s, aparece encima de las demás ventanas (script de KWin) y el sonido suena al subir de nivel | `script_alerta_ram/README.md`; `docs/decisiones.md` §3.5 |

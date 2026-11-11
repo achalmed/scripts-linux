@@ -5,6 +5,25 @@ estado: activo
 # script_snaps_viejos/ — retira las revisiones viejas de los snaps, ahora o cada semana
 
 <!-- suite:inicio -->
+**Suite `snaps_viejos`** · objetivo *sistema* · estado *activo* · bash · interfaz cli
+
+Retira las revisiones viejas (deshabilitadas) de los snaps, ahora o cada semana con un timer del sistema.
+
+- Escribe en: sistema · simula por defecto: sí
+- Depende de: snapd (snap), sudo, systemd del sistema, core/env.sh, core/shell-lib/logger.sh
+- Timer: `snaps-viejos.timer`
+- Nota: Con --aplicar pide sudo. El timer es del sistema porque snap remove exige root; corre una copia autónoma del ayudante en /usr/local/sbin, nunca código de la carpeta del usuario. El calendario, en config.sh.
+
+Comandos:
+
+```bash
+main.sh estado
+main.sh limpiar --aplicar
+main.sh instalar --aplicar
+main.sh desinstalar --aplicar
+```
+
+<sub>Bloque generado desde `suite.yml` por `core/suites.py generar` (2026-11-10); no se edita a mano.</sub>
 <!-- suite:fin -->
 
 ## Qué es

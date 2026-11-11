@@ -5,15 +5,16 @@ estado: activo
 # scripts-linux/ — utilidades Linux del workspace: herramientas CLI (sus GUI viven en studios)
 
 <!-- suites:inicio -->
-Suites de esta carpeta (3); índice global en `meta/INDICE_SCRIPTS.md`. Patrón: M main · C config · L lib.
+Suites de esta carpeta (4); índice global en `meta/INDICE_SCRIPTS.md`. Patrón: M main · C config · L lib.
 
 | Suite | Carpeta | Objetivo | Escribe en | Simula | Timer | Estado | Patrón |
 |---|---|---|---|---|---|---|---|
 | `alerta_ram` | [scripts-linux/script_alerta_ram](script_alerta_ram/) | sistema | sistema | sí | alerta-ram.service | activo | `MCL` |
 | `registro_tiempo` | [scripts-linux/script_registro_tiempo](script_registro_tiempo/) | personal | vault, archivos, sistema | sí | registro-tiempo.timer | borrador | `MCL` |
+| `snaps_viejos` | [scripts-linux/script_snaps_viejos](script_snaps_viejos/) | sistema | sistema | sí | snaps-viejos.timer | activo | `MCL` |
 | `sync_usb` | [scripts-linux/script_sync_usb](script_sync_usb/) | sistema | archivos | no |  | activo | `M··` |
 
-<sub>Bloque generado desde los `suite.yml` por `core/suites.py generar` (2026-10-31); no se edita a mano.</sub>
+<sub>Bloque generado desde los `suite.yml` por `core/suites.py generar` (2026-11-10); no se edita a mano.</sub>
 <!-- suites:fin -->
 
 ## Qué es
