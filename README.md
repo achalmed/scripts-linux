@@ -20,10 +20,12 @@ Suites de esta carpeta (3); índice global en `meta/INDICE_SCRIPTS.md`. Patrón:
 
 Suites independientes, en Bash y Python 3, para las tareas de escritorio que no tienen una
 herramienta gráfica cómoda o que se repiten demasiado como para hacerlas a mano, del sistema y de uso personal:
-avisar cuando la RAM se acaba (`script_alerta_ram`), vaciar las cachés que llenan el disco y avisar antes de que se
-acabe (`script_limpiar_caches`), retirar las revisiones viejas de los snaps (`script_snaps_viejos`), registrar el
-tiempo de trabajo (`script_registro_tiempo`) y sincronizar una carpeta por un USB que va y viene
-(`script_sync_usb`).
+avisar cuando la RAM se acaba (`script_alerta_ram`), registrar el tiempo de trabajo (`script_registro_tiempo`) y
+sincronizar una carpeta por un USB que va y viene (`script_sync_usb`).
+
+Las de espacio en disco tampoco están ya: desde el 2026-12-07, vaciar las cachés y retirar las revisiones viejas de
+los snaps viven unidas en el repo `qullqa` (`docs/decisiones.md` §3.8). La alerta de RAM se quedó aquí a propósito:
+vigilar la memoria y liberar disco son oficios distintos.
 
 Las de medios ya no están aquí: desde el 2026-10-31 descargar video o audio, transcribir con Whisper y ordenar fechas
 y nombres de fotos viven en `raphi` (`backends/` y su motor, con su historia), y el conversor de notas de voz a MP3 se
