@@ -1,0 +1,5 @@
+# requirements.txt — lo que las pruebas de este repo necesitan y el sistema no trae.
+# El entorno vive en .venv/ (ignorado por git) y se crea con:
+#     /usr/bin/python3 -m venv --system-site-packages .venv && .venv/bin/python -m pip install -r requirements.txt
+# --system-site-packages a propósito: las pruebas usan módulos del sistema (PySide6, PyQt6) que no se duplican aquí.
+pytest==9.2.0
