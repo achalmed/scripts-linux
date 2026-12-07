@@ -109,6 +109,10 @@ journalctl --user -u limpiar-caches                   # lo que retiró cada vez
 - **Los runtimes del sistema piden sudo**: la entrada `flatpak` trae solo la instalación del usuario,
   que es la que el timer puede limpiar sin pedir contraseña. Para la del sistema se añade `system` a su
   campo `opcion` y entonces `limpiar --aplicar` hay que correrlo desde la terminal.
+- **Se miden bloques en disco, no tamaño aparente**: una imagen de máquina virtual qcow2 es dispersa
+  (puede aparentar 300 GB y ocupar 20), así que contar el tamaño aparente prometería un espacio que no
+  existe. La contrapartida es que de un archivo disperso se informa lo que de verdad se recupera, que
+  es menos de lo que `ls` muestra.
 - **Un nombre de archivo con un salto de línea dentro no se cuenta ni se borra**: las listas van por
   líneas. Los nombres con espacios y tildes sí.
 - **El aviso necesita sesión gráfica**: sin ella `notify-send` falla en silencio y el aviso queda en el

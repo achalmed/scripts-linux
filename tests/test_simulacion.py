@@ -190,45 +190,55 @@ def test_limpiar_caches_nunca_protege():
 def test_limpiar_caches_umbrales_y_exclusiones(tmp_path):
     """Sobre una casa falsa: los umbrales de tamaño y de antigüedad deciden, y lo excluido no se toca.
 
-    Los archivos son dispersos (``truncate``): ``du -b`` cuenta el tamaño aparente, así que 500 MB no
-    gastan disco. ``--aplicar --si`` debe dejar exactamente lo que está bajo un umbral o protegido.
+    La suite mide bloques en disco, no tamaño aparente, así que lo que tiene que pasar (o no pasar) un
+    umbral de tamaño se reserva con ``posix_fallocate``: bloques de verdad, en milisegundos y sin
+    escribir datos. Donde el tamaño no decide basta un archivo disperso (``truncate``), que no gasta
+    disco. ``--aplicar --si`` debe dejar exactamente lo que está bajo un umbral o protegido, y al final
+    la prueba borra lo suyo para no dejar cientos de MB en la carpeta temporal de pytest.
     """
     casa = tmp_path / "casa"
     claude = casa / ".config" / "Claude"
+    zen = casa / ".var" / "app" / "app.zen_browser.zen" / "cache"
     for d in (claude / "vm_bundles", claude / "Cache", claude / "Code Cache", claude / "logs",
               claude / "Partitions" / "sesion", claude / "claude-code", casa / ".cache" / "viejo",
               casa / ".cache" / "de hoy", casa / ".local" / "share" / "Trash" / "files",
-              casa / ".local" / "share" / "Trash" / "info", casa / "Pictures", casa / ".claude" / "projects"):
+              casa / ".local" / "share" / "Trash" / "info", casa / "Pictures", casa / ".claude" / "projects",
+              zen):
         d.mkdir(parents=True, exist_ok=True)
 
-    def disperso(ruta: Path, mb: int, dias: int = 0):
+    def archivo(ruta: Path, mb: int, dias: int = 0, *, reservado: bool = False):
+        """``ruta`` de ``mb``: con bloques de verdad si un umbral de tamaño la mira, dispersa si no."""
         with open(ruta, "wb") as f:
-            f.truncate(mb * 1024 * 1024)
+            if reservado:
+                os.posix_fallocate(f.fileno(), 0, mb * 1024 * 1024)
+            else:
+                f.truncate(mb * 1024 * 1024)
         if dias:
             edad = os.path.getmtime(ruta) - dias * 86400
             os.utime(ruta, (edad, edad))
 
-    disperso(claude / "vm_bundles" / "imagen.qcow2", 300)       # sin mínimo de edad, sobre los 200 MB
-    disperso(claude / "Cache" / "data_1", 150)                  # sobre el mínimo de 100 MB
-    disperso(claude / "Code Cache" / "js", 50)                  # BAJO el mínimo: sobrevive
-    disperso(claude / "logs" / "viejo.log", 5, dias=30)
-    disperso(claude / "logs" / "de-hoy.log", 1)                 # menos de 7 días: sobrevive
+    archivo(claude / "vm_bundles" / "imagen.qcow2", 201, reservado=True)   # sobre el mínimo de 200 MB
+    archivo(claude / "Cache" / "data_1", 101, reservado=True)              # sobre el mínimo de 100 MB
+    archivo(claude / "Code Cache" / "js", 50, reservado=True)               # BAJO el mínimo: sobrevive
+    archivo(zen / "entries", 101, reservado=True)                           # sobre el mínimo de 100 MB
+    archivo(claude / "logs" / "viejo.log", 5, dias=30)
+    archivo(claude / "logs" / "de-hoy.log", 1)                  # menos de 7 días: sobrevive
     for version, dias in (("2.1.1", 40), ("2.1.2", 20), ("2.1.330", 0)):
         (claude / "claude-code" / version).mkdir(exist_ok=True)
-        disperso(claude / "claude-code" / version / "bundle", 120)
+        archivo(claude / "claude-code" / version / "bundle", 70, reservado=True)   # 210 MB entre las tres
         if dias:
             edad = os.path.getmtime(claude / "claude-code" / version) - dias * 86400
             os.utime(claude / "claude-code" / version, (edad, edad))
-    disperso(casa / ".cache" / "viejo" / "modelo.bin", 80)
+    archivo(casa / ".cache" / "viejo" / "modelo.bin", 80)
     os.utime(casa / ".cache" / "viejo", (os.path.getmtime(casa / ".cache" / "viejo") - 20 * 86400,) * 2)
-    disperso(casa / ".cache" / "de hoy" / "x", 10)              # menos de 14 días: sobrevive
-    disperso(casa / ".local" / "share" / "Trash" / "files" / "informe viejo.pdf", 30)
+    archivo(casa / ".cache" / "de hoy" / "x", 10)               # menos de 14 días: sobrevive
+    archivo(casa / ".local" / "share" / "Trash" / "files" / "informe viejo.pdf", 30)
     (casa / ".local" / "share" / "Trash" / "info" / "informe viejo.pdf.trashinfo").write_text("[Trash Info]\n")
     os.utime(casa / ".local" / "share" / "Trash" / "info" / "informe viejo.pdf.trashinfo",
              (os.path.getmtime(casa / ".local" / "share" / "Trash" / "info" / "informe viejo.pdf.trashinfo") - 60 * 86400,) * 2)
-    disperso(casa / ".local" / "share" / "Trash" / "files" / "reciente.pdf", 7)
+    archivo(casa / ".local" / "share" / "Trash" / "files" / "reciente.pdf", 7)
     (casa / ".local" / "share" / "Trash" / "info" / "reciente.pdf.trashinfo").write_text("[Trash Info]\n")
-    disperso(casa / "Pictures" / "album.tar", 500)              # excluida: ni se mira
+    archivo(casa / "Pictures" / "album.tar", 500)               # excluida: ni se mira, así que dispersa
     (claude / "Partitions" / "sesion" / "cookies").write_text("sesion\n")     # excluida
     (casa / ".claude" / "projects" / "una.jsonl").write_text("historial\n")   # excluida
 
@@ -257,6 +267,9 @@ def test_limpiar_caches_umbrales_y_exclusiones(tmp_path):
         ".config/Claude/Partitions/sesion/cookies",
         ".claude/projects/una.jsonl",
     }
+    # la prueba reservó ~680 MB de bloques de verdad: se los lleva, que el disco del autor es el motivo
+    # de esta suite y pytest conserva las carpetas de las tres últimas corridas
+    shutil.rmtree(casa, ignore_errors=True)
 
 
 # --------------------------------------------------------------------------- multimedia

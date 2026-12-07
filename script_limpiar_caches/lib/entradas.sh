@@ -56,17 +56,20 @@ insensata() {
 }
 
 # --- bytes_de() ------------------------------------------------------------
-# Arguments: $1 ruta. Output: bytes que ocupa (0 si no se puede leer).
+# Arguments: $1 ruta. Output: bytes que ocupa EN DISCO (0 si no se puede leer).
+# Bloques (`--block-size=1`) y no tamaño aparente (`-b`): la pregunta es cuánto disco se recupera, y
+# una imagen de máquina virtual qcow2 es dispersa (aparenta 300 GB y ocupa 20). Con `-b` la suite
+# prometería un espacio que no existe.
 bytes_de() {
-    du -sb -- "$1" 2>/dev/null | awk 'END { print ($1 == "" ? 0 : $1) }'
+    du -s --block-size=1 -- "$1" 2>/dev/null | awk 'END { print ($1 == "" ? 0 : $1) }'
 }
 
 # --- bytes_de_lista() ------------------------------------------------------
-# Input (stdin): una ruta por línea. Output: bytes que ocupan entre todas (0 si la lista está vacía).
+# Input (stdin): una ruta por línea. Output: bytes que ocupan en disco entre todas (0 si está vacía).
 # Va por `du --files0-from=-` y no por argumentos: la papelera puede tener miles de nombres y con
 # espacios. Un nombre con un salto de línea dentro no se cuenta (ver «Límite honesto» del README).
 bytes_de_lista() {
-    tr '\n' '\0' | du -sbc --files0-from=- 2>/dev/null | awk 'END { print ($1 == "" ? 0 : $1) }'
+    tr '\n' '\0' | du -sc --block-size=1 --files0-from=- 2>/dev/null | awk 'END { print ($1 == "" ? 0 : $1) }'
 }
 
 # --- formato() -------------------------------------------------------------
