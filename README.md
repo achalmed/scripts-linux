@@ -5,24 +5,27 @@ estado: activo
 # scripts-linux/ — utilidades Linux del workspace: herramientas CLI (sus GUI viven en studios)
 
 <!-- suites:inicio -->
-Suites de esta carpeta (4); índice global en `meta/INDICE_SCRIPTS.md`. Patrón: M main · C config · L lib.
+Suites de esta carpeta (5); índice global en `meta/INDICE_SCRIPTS.md`. Patrón: M main · C config · L lib.
 
 | Suite | Carpeta | Objetivo | Escribe en | Simula | Timer | Estado | Patrón |
 |---|---|---|---|---|---|---|---|
 | `alerta_ram` | [scripts-linux/script_alerta_ram](script_alerta_ram/) | sistema | sistema | sí | alerta-ram.service | activo | `MCL` |
+| `limpiar_caches` | [scripts-linux/script_limpiar_caches](script_limpiar_caches/) | sistema | archivos, sistema | sí | limpiar-caches.timer | activo | `MCL` |
 | `registro_tiempo` | [scripts-linux/script_registro_tiempo](script_registro_tiempo/) | personal | vault, archivos, sistema | sí | registro-tiempo.timer | borrador | `MCL` |
 | `snaps_viejos` | [scripts-linux/script_snaps_viejos](script_snaps_viejos/) | sistema | sistema | sí | snaps-viejos.timer | activo | `MCL` |
 | `sync_usb` | [scripts-linux/script_sync_usb](script_sync_usb/) | sistema | archivos | no |  | activo | `M··` |
 
-<sub>Bloque generado desde los `suite.yml` por `core/suites.py generar` (2026-11-10); no se edita a mano.</sub>
+<sub>Bloque generado desde los `suite.yml` por `core/suites.py generar` (2026-12-06); no se edita a mano.</sub>
 <!-- suites:fin -->
 
 ## Qué es
 
 Suites independientes, en Bash y Python 3, para las tareas de escritorio que no tienen una
 herramienta gráfica cómoda o que se repiten demasiado como para hacerlas a mano, del sistema y de uso personal:
-avisar cuando la RAM se acaba (`script_alerta_ram`), registrar el tiempo de trabajo (`script_registro_tiempo`) y
-sincronizar una carpeta por un USB que va y viene (`script_sync_usb`).
+avisar cuando la RAM se acaba (`script_alerta_ram`), vaciar las cachés que llenan el disco y avisar antes de que se
+acabe (`script_limpiar_caches`), retirar las revisiones viejas de los snaps (`script_snaps_viejos`), registrar el
+tiempo de trabajo (`script_registro_tiempo`) y sincronizar una carpeta por un USB que va y viene
+(`script_sync_usb`).
 
 Las de medios ya no están aquí: desde el 2026-10-31 descargar video o audio, transcribir con Whisper y ordenar fechas
 y nombres de fotos viven en `raphi` (`backends/` y su motor, con su historia), y el conversor de notas de voz a MP3 se

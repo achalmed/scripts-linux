@@ -1,0 +1,30 @@
+# script_limpiar_caches/suite.yml — suite limpiar_caches: Retira las cachés de las herramientas que vuelven a crecer y avisa antes de que el disco se acabe.
+# Contrato: core/suite.schema.yml; core/suites.py validar lo comprueba y generar escribe los índices y README.
+esquema_version: 2
+id: limpiar_caches
+objetivo: sistema
+resumen: Retira las cachés de las herramientas que vuelven a crecer y avisa antes de que el disco se acabe.
+escribe_en:
+- archivos
+- sistema
+simula_por_defecto: true
+comandos:
+- main.sh estado
+- main.sh limpiar --aplicar
+- main.sh avisar
+- main.sh instalar --aplicar
+- main.sh desinstalar --aplicar
+estado: activo
+creado: 2026-12-06
+depende_de:
+- coreutils (du, df)
+- findutils (find)
+- flatpak
+- libnotify (notify-send)
+- paplay (PipeWire o PulseAudio)
+- systemd de usuario
+- core/env.sh
+- core/shell-lib/logger.sh
+timer: limpiar-caches.timer
+pruebas: tests/run.sh -k limpiar_caches   # desde la raíz del repo; 9 pruebas: nada escribe sin --aplicar, los umbrales deciden y lo excluido no se toca
+nota: "Nada pide root: los dos timers son de usuario y las unidades llevan %h, no la carpeta de inicio. El segundo timer es limpiar-caches-aviso.timer, que cada media hora solo mira el espacio libre y lo notifica por KDE. Qué se limpia, qué no se toca nunca (lista NUNCA), el calendario y los umbrales de tamaño y de antigüedad están en config.sh."

@@ -150,6 +150,115 @@ def test_snaps_viejos_cuales_son_viejas():
     assert r.stdout.split("\n")[:-1] == ["core24 2124", "firefox 9057"]
 
 
+@pytest.mark.parametrize("sub", ["estado", "limpiar", "avisar", "instalar", "desinstalar"])
+def test_limpiar_caches_sin_aplicar(entorno, sub):
+    """Sin ``--aplicar`` ninguna suborden escribe: ``estado`` y ``avisar`` solo leen; las otras informan.
+
+    Con el ``HOME`` temporal, las cachés que mira no existen, y preguntar a flatpak por una
+    instalación inexistente la crearía: por eso la suite comprueba antes la carpeta.
+    """
+    home, trabajo, env = entorno
+    correr_sin_escribir(["bash", str(REPO / "script_limpiar_caches" / "main.sh"), sub], home.parent, trabajo, env)
+
+
+@pytest.mark.parametrize("sub", ["estado", "avisar"])
+def test_limpiar_caches_aplicar_fuera_de_lugar(entorno, sub):
+    """``--aplicar`` con una suborden que solo lee es un error de argumentos (2), sin escribir."""
+    home, trabajo, env = entorno
+    correr_sin_escribir(["bash", str(REPO / "script_limpiar_caches" / "main.sh"), sub, "--aplicar"],
+                        home.parent, trabajo, env, rc_esperado=(2,))
+
+
+def test_limpiar_caches_nunca_protege():
+    """La lista NUNCA protege en los dos sentidos: lo que está dentro y lo que contiene una protegida."""
+    suite = REPO / "script_limpiar_caches"
+    guion = (f'source "{suite}/config.sh"; source "{suite}/lib/logger.sh"; source "{suite}/lib/entradas.sh"; '
+             'for p in "$@"; do if protegida "$p"; then echo "protegida"; else echo "libre"; fi; done')
+    casos = [
+        ("$HOME/Pictures/2024/foto.jpg", "protegida"),   # dentro de una protegida
+        ("$HOME/.config/Claude", "protegida"),           # contiene Partitions
+        ("$HOME/.claude", "protegida"),                  # contiene .claude/projects
+        ("$HOME/.config/Claude/Cache", "libre"),         # hermana de Partitions: sí se limpia
+        ("$HOME/.cache/matplotlib", "libre"),
+    ]
+    r = subprocess.run(["bash", "-c", guion, "--", *[c.replace("$HOME", str(Path.home())) for c, _ in casos]],
+                       capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.split() == [esperado for _, esperado in casos]
+
+
+def test_limpiar_caches_umbrales_y_exclusiones(tmp_path):
+    """Sobre una casa falsa: los umbrales de tamaño y de antigüedad deciden, y lo excluido no se toca.
+
+    Los archivos son dispersos (``truncate``): ``du -b`` cuenta el tamaño aparente, así que 500 MB no
+    gastan disco. ``--aplicar --si`` debe dejar exactamente lo que está bajo un umbral o protegido.
+    """
+    casa = tmp_path / "casa"
+    claude = casa / ".config" / "Claude"
+    for d in (claude / "vm_bundles", claude / "Cache", claude / "Code Cache", claude / "logs",
+              claude / "Partitions" / "sesion", claude / "claude-code", casa / ".cache" / "viejo",
+              casa / ".cache" / "de hoy", casa / ".local" / "share" / "Trash" / "files",
+              casa / ".local" / "share" / "Trash" / "info", casa / "Pictures", casa / ".claude" / "projects"):
+        d.mkdir(parents=True, exist_ok=True)
+
+    def disperso(ruta: Path, mb: int, dias: int = 0):
+        with open(ruta, "wb") as f:
+            f.truncate(mb * 1024 * 1024)
+        if dias:
+            edad = os.path.getmtime(ruta) - dias * 86400
+            os.utime(ruta, (edad, edad))
+
+    disperso(claude / "vm_bundles" / "imagen.qcow2", 300)       # sin mínimo de edad, sobre los 200 MB
+    disperso(claude / "Cache" / "data_1", 150)                  # sobre el mínimo de 100 MB
+    disperso(claude / "Code Cache" / "js", 50)                  # BAJO el mínimo: sobrevive
+    disperso(claude / "logs" / "viejo.log", 5, dias=30)
+    disperso(claude / "logs" / "de-hoy.log", 1)                 # menos de 7 días: sobrevive
+    for version, dias in (("2.1.1", 40), ("2.1.2", 20), ("2.1.330", 0)):
+        (claude / "claude-code" / version).mkdir(exist_ok=True)
+        disperso(claude / "claude-code" / version / "bundle", 120)
+        if dias:
+            edad = os.path.getmtime(claude / "claude-code" / version) - dias * 86400
+            os.utime(claude / "claude-code" / version, (edad, edad))
+    disperso(casa / ".cache" / "viejo" / "modelo.bin", 80)
+    os.utime(casa / ".cache" / "viejo", (os.path.getmtime(casa / ".cache" / "viejo") - 20 * 86400,) * 2)
+    disperso(casa / ".cache" / "de hoy" / "x", 10)              # menos de 14 días: sobrevive
+    disperso(casa / ".local" / "share" / "Trash" / "files" / "informe viejo.pdf", 30)
+    (casa / ".local" / "share" / "Trash" / "info" / "informe viejo.pdf.trashinfo").write_text("[Trash Info]\n")
+    os.utime(casa / ".local" / "share" / "Trash" / "info" / "informe viejo.pdf.trashinfo",
+             (os.path.getmtime(casa / ".local" / "share" / "Trash" / "info" / "informe viejo.pdf.trashinfo") - 60 * 86400,) * 2)
+    disperso(casa / ".local" / "share" / "Trash" / "files" / "reciente.pdf", 7)
+    (casa / ".local" / "share" / "Trash" / "info" / "reciente.pdf.trashinfo").write_text("[Trash Info]\n")
+    disperso(casa / "Pictures" / "album.tar", 500)              # excluida: ni se mira
+    (claude / "Partitions" / "sesion" / "cookies").write_text("sesion\n")     # excluida
+    (casa / ".claude" / "projects" / "una.jsonl").write_text("historial\n")   # excluida
+
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "LOG_FILE"))}
+    env.update({"HOME": str(casa), "TERM": "dumb", "NO_COLOR": "1", "LC_ALL": "C.UTF-8",
+                "PYTHONDONTWRITEBYTECODE": "1"})
+    main = str(REPO / "script_limpiar_caches" / "main.sh")
+
+    antes = instantanea(casa)
+    simulada = subprocess.run(["bash", main, "limpiar"], env=env, capture_output=True, text=True, timeout=120)
+    assert simulada.returncode == 0, simulada.stderr
+    assert not diferencias(antes, instantanea(casa)), "la simulación escribió en la casa falsa"
+
+    aplicada = subprocess.run(["bash", main, "limpiar", "--aplicar", "--si"], env=env,
+                              capture_output=True, text=True, timeout=180)
+    assert aplicada.returncode == 0, aplicada.stderr
+    quedan = {str(p.relative_to(casa)) for p in casa.rglob("*") if p.is_file()}
+    assert quedan == {
+        ".config/Claude/Code Cache/js",            # bajo el mínimo de tamaño
+        ".config/Claude/logs/de-hoy.log",          # bajo el mínimo de edad
+        ".config/Claude/claude-code/2.1.330/bundle",   # la versión más nueva se guarda
+        ".cache/de hoy/x",                         # bajo el mínimo de edad
+        ".local/share/Trash/files/reciente.pdf",   # bajo los días de gracia
+        ".local/share/Trash/info/reciente.pdf.trashinfo",
+        "Pictures/album.tar",                      # excluida en NUNCA
+        ".config/Claude/Partitions/sesion/cookies",
+        ".claude/projects/una.jsonl",
+    }
+
+
 # --------------------------------------------------------------------------- multimedia
 
 # Las de audio, video, transcripción y fotos viven desde el 2026-10-31 en raphi (backends/ y su motor); su prueba de

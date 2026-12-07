@@ -1,0 +1,12 @@
+# scripts-linux/script_limpiar_caches/systemd/limpiar-caches.timer.in — plantilla de limpiar-caches.timer; la renderiza «main.sh instalar». El calendario, en config.sh.
+[Unit]
+Description=Retira cada cierto tiempo las cachés que vuelven a crecer
+
+[Timer]
+OnCalendar=@CALENDARIO@
+RandomizedDelaySec=@RETRASO_AZAR@
+# Persistent (N 5.3): si el equipo estaba apagado a la hora, corre al encenderlo.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

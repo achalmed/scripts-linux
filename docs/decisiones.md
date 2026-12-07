@@ -169,3 +169,36 @@ trae Plasma; el servicio corre con `PATH=/usr/bin` y PySide6 no está allí) y c
 bibliotecas de Qt ya están cargadas. La ventana no decide qué es una app ni cierra nada: lee `main.sh apps` (la
 misma `apps_abiertas`, con sus exclusiones) y escribe en stdout lo que se manda cerrar, que `cierre.sh` detiene. Sin
 PyQt6, o con `LISTA_VIVA=false`, vuelve `kdialog`.
+
+**3.6 El disco se cuida vaciando cachés, no tocando proyectos** (2026-12-06, `script_limpiar_caches`).
+El 2026-12-06 el disco quedó con 7,3 GB libres de 234 GB. El diagnóstico descartó la sospecha fácil —que
+sobraran proyectos o respaldos— y encontró que lo que crecía sin control eran las cachés de las
+herramientas: 12 GB de imágenes de máquina virtual que la aplicación de escritorio descarga y nunca
+retira, 12 GB en la caché del usuario (modelos descargados, cachés de pytest y de los propios proyectos)
+y 1,4 GB más de cachés de Chromium de esa aplicación. Vaciarlas a mano devolvió 26 GB. De ahí la suite,
+con tres decisiones.
+
+La primera: **los umbrales son por entrada, no globales**. Cada caché tiene su propio mínimo de tamaño y
+de antigüedad en `ENTRADAS` (`config.sh`), porque no son lo mismo una caché de Chromium, que se regenera
+en minutos y se vacía entera, y la caché del usuario, donde una herramienta puede dejar trabajo de ayer.
+
+La segunda: **la lista de exclusión es explícita y lleva su motivo escrito al lado**. No se derivan las
+exclusiones de ninguna regla: están enumeradas en `NUNCA` con el porqué de cada una (los entornos conda
+de la normativa 5.6, las sesiones ya iniciadas del navegador del panel, el archivo fotográfico, las
+transcripciones de las sesiones, que son historial de trabajo, y las carpetas sensibles de la normativa
+6.5). El guardia mira en los dos sentidos —una ruta dentro de una protegida y una que contenga una
+protegida—, porque el peligro real no es apuntar a la carpeta protegida sino a su madre: la carpeta de
+configuración de la aplicación parece una caché entera y dentro vive la de las sesiones del navegador.
+La ruta de los entornos conda se arma por trozos para no escribir ese literal en el código (normativa
+5.5), la técnica que `meta/CLAUDE.md` documenta.
+
+La tercera: **el aviso es un timer, no un proceso vivo**. `script_alerta_ram` tiene que estar residente
+porque sin swap la RAM se llena en segundos; el disco se llena en horas, así que basta mirar cada media
+hora (`limpiar-caches-aviso.timer`) y no hay nada consumiendo RAM. Por eso tampoco hay estado entre
+pasadas: el id de la notificación es fijo y cada aviso reemplaza al anterior en vez de apilarse. La
+forma de notificar sí es la de `script_alerta_ram`: niveles de más grave a menos, urgencia de
+`notify-send` por nivel y sonidos del tema Ocean (en Plasma la urgencia `low` no muestra ventana).
+
+Los dos timers son de usuario y no del sistema —al revés que `script_snaps_viejos`, donde `snap remove`
+exige root— porque todo lo que se limpia cuelga de la carpeta de inicio. Las unidades llevan `%h` y no
+la ruta literal de esa carpeta (normativa 5.1 y 5.3).

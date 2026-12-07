@@ -1,0 +1,12 @@
+# scripts-linux/script_limpiar_caches/systemd/limpiar-caches-aviso.timer.in — plantilla de limpiar-caches-aviso.timer; la renderiza «main.sh instalar». El calendario, en config.sh.
+[Unit]
+Description=Mira cada cierto tiempo cuánto disco queda libre
+
+[Timer]
+OnCalendar=@CALENDARIO_AVISO@
+RandomizedDelaySec=@RETRASO_AZAR_AVISO@
+# Persistent (N 5.3): si el equipo estaba apagado a la hora, corre al encenderlo.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
