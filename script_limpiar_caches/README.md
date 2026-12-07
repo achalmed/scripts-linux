@@ -70,9 +70,11 @@ reparto, con un solo timer:
   (`system.cache`, `system.trash`) no tienen umbral de antigüedad y se llevarían también lo de hoy.
 - **La entrada `bleachbit`** le delega lo que esta suite no cubre y es seguro sin vigilancia ni root.
 - **`BLEACHBIT_A_MANO`** enumera lo que el timer no corre, con su motivo, y `estado` dice cuánto hay
-  esperando: los registros rotados de `/var/log` y la caché de apt (piden root) y `system.tmp`
-  (borraría archivos de aplicaciones abiertas, y aquí `/tmp` es RAM). Fuera quedan `bash.history` y los
-  `*.recent_documents`: no liberan espacio y borran historial que se usa.
+  esperando: los registros rotados de `/var/log` y la caché de apt (piden root) y `system.tmp`, que
+  borraría el trabajo en curso de las sesiones abiertas —el 2026-12-06, 712 de sus 5327 archivos eran
+  de `/tmp/claude-1000`— y que aquí libera RAM, no disco; BleachBit no sabe excluir una ruta, solo un
+  limpiador entero. Fuera quedan `bash.history` y los `*.recent_documents`: no liberan espacio y
+  borran historial que se usa.
 
 **Nunca se toca**, y está como lista explícita en `config.sh` con el motivo de cada una: los entornos
 conda con que corren `datafw`, `simuladores` y `divulgacion` (normativa 5.6); las sesiones ya iniciadas

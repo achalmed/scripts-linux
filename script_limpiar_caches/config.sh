@@ -94,7 +94,7 @@ BLEACHBIT_EXCEPTO=""     # limpiadores que nunca se le piden, separados por coma
 BLEACHBIT_A_MANO=(
     "system.rotated_logs|pide root: los registros rotados viven en /var/log"
     "apt.clean,apt.autoclean|pide root: la caché de paquetes de apt"
-    "system.tmp|borraría archivos de aplicaciones abiertas; además /tmp aquí es RAM, no disco"
+    "system.tmp|borraría el trabajo en curso de las sesiones abiertas (712 de 5327 archivos el 2026-12-06); y aquí /tmp es RAM"
 )
 
 # --- Qué NO se toca nunca --------------------------------------------------
