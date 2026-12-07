@@ -230,3 +230,36 @@ entero, así que no existe una variante que se pueda dejar puesta.
 No se retiró solo de la lista: está prohibido en `BLEACHBIT_EXCEPTO`, que se le pasa como `--except`
 (comprobado: con esa bandera la previsualización no devuelve ninguna cifra). Un comentario se borra;
 una prohibición activa sigue valiendo si alguien vuelve a poner el limpiador en una entrada.
+
+**3.8 Tres suites de este repo se van unidas a `qullqa`** (2026-12-07, decisión del autor). Mirando el
+repo en el gestor de archivos preguntó en qué se diferenciaban `script_limpiar_caches`,
+`script_snaps_viejos` y `script_sync_usb`, y zanjó: «para qué tener varios, prefiero tener uno solo pero
+completo; vas creando uno y otro generando confusiones y duplicidades».
+
+La auditoría le dio la razón y encontró más de lo que había señalado:
+
+- `limpiar_caches` y `snaps_viejos` hacen **el mismo oficio** —liberar espacio borrando lo regenerable
+  con un umbral de antigüedad— y solo se diferencian en el permiso: una corre como el usuario sobre la
+  carpeta de inicio y la otra necesita root para `/var/lib/snapd`. Eso justifica dos *modos*, no dos
+  programas. Y `snaps_viejos` **nunca llegó a instalarse**: tenía su plantilla de timer desde el
+  2026-11-10 y `systemctl list-timers` devolvía cero, con 616 MB acumulados.
+- `alerta_ram` y el aviso de disco de `limpiar_caches` son **el mismo programa escrito dos veces**:
+  «mira un recurso, compara con un umbral, avisa con `notify-send` y `paplay`». Uno miraba la RAM y el
+  otro el disco. El propio código lo admitía: «Mismo trato que `script_alerta_ram` le da a la RAM».
+  Esto no lo había señalado el autor y era la duplicación más cara.
+- Las tres repetían la fontanería del patrón MCL: tres `logger.sh`, tres `cli.sh`, tres `validator.sh`
+  y tres `servicio.sh`, casi idénticos.
+
+`script_sync_usb` **no** se va, y es importante por qué: no borra nada y no vigila nada; mueve archivos
+entre dos equipos por un USB. Es transporte, no mantenimiento. Meterlo sería cometer el mismo error que
+el autor reclama, en el otro sentido. Lo mismo vale para `script_registro_tiempo`, cuyo `suite.yml`
+declara `objetivo: personal`: son horas de lectura y tareas, y está aquí solo porque «es un script de
+Linux», que no es un criterio de dominio.
+
+En `qullqa` quedan como dos **oficios** —«espacio» (qué retirar) y «vigía» (qué mirar y avisar)— con una
+sola CLI, un solo `config.sh` y una sola fontanería; los snaps pasan a ser el tipo `snaps` de `ENTRADAS`,
+con su ayudante root. Y tres unidades en vez de cuatro: el vigía es residente por la RAM, así que mira el
+disco en su propio bucle y el timer que existía solo para esa mirada desapareció.
+
+Las tres entraron con su historia (`git subtree split`), así que la cadena de custodia se conserva
+(normativa 10.11). La etiqueta del corte, aquí: `antes-unificar-qullqa-2026-12-07`.

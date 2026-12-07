@@ -40,6 +40,10 @@ herramienta que se toque, `estado.md` (dónde está y qué queda pendiente) y `d
   antes de ampliarlo; los bugs que esa migración corrija van al mensaje de commit, no al README.
 - **Las herramientas de archivos y de git no viven aquí**: desde el 2026-10-27 están, con su GUI, en los repos
   `filesystem-studio` y `git-studio` (`docs/decisiones.md` §2.6). Una herramienta nueva de ese ámbito va allí.
+- **Las de espacio en disco y vigilancia de recursos tampoco**: desde el 2026-12-07 están unidas en el repo
+  `qullqa` (`docs/decisiones.md` §3.8). Allí fueron `script_limpiar_caches`, `script_snaps_viejos` y
+  `script_alerta_ram`, que hacían el mismo oficio por separado. Una herramienta nueva que libere disco, que
+  mire un recurso y avise, o que respalde, **no se añade aquí**: es una entrada o un oficio de Qullqa.
 - **Lo generado no se edita**: los bloques `<!-- suite:inicio -->`/`<!-- suites:inicio -->` de los
   README salen de los `suite.yml` (`core/suites.py generar --aplicar`); el índice de
   `docs/README.md`, de `core/docs.py indice`; `reports/` no se versiona.
@@ -61,7 +65,7 @@ python3 core/archivos.py validar scripts-linux     # A01–A14 y D01–D12
 python3 core/suites.py validar                          # cada suite.yml contra el esquema
 python3 core/suites.py generar                          # ¿bloques de README desfasados? (simula)
 python3 core/docs.py verificar scripts-linux        # el índice de docs/ al día
-bash -n scripts-linux/script_alerta_ram/main.sh        # sintaxis Bash; un archivo por invocación
+bash -n scripts-linux/script_sync_usb/main.py           # (o el main.sh de la suite que toques)
 python3 -m py_compile scripts-linux/script_sync_usb/main.py
 scripts-linux/tests/run.sh                              # cada suite que escribe, en simulación, no escribe nada
 meta/doctor/main.sh --breve
@@ -76,8 +80,9 @@ simulación sobre un `HOME` temporal y no debe escribir nada; una suite nueva qu
 - **Nombres que despistan**: el árbol, los hard links y Git Studio ya no están aquí (`filesystem-studio`,
   `git-studio`; `docs/decisiones.md` §2.6); el PDF, la descarga de video, la transcripción y las fotos viven en
   `raphi` (`docs/decisiones.md` §1.2 y §2.7). Una herramienta nueva de documentos, imágenes, audio o video va allí.
-- **Aquí no hay herramienta de respaldo**: la preservación tiene una sola, `meta/respaldos/bin/respaldar.sh`
-  (`docs/decisiones.md` §1.8). No se añade otra.
+- **Aquí no hay herramienta de respaldo ni de limpieza**: la preservación tiene una sola
+  (`meta/respaldos/bin/respaldar.sh`, que pasa a `qullqa` en su fase siguiente) y la limpieza de disco vive en
+  `qullqa` (`docs/decisiones.md` §1.8 y §3.8). No se añade otra.
 - **`script_sync_usb` está atada al archivo documental del SGDP** (`docs/decisiones.md` §3.2):
   sincroniza una carpeta `SGDP`, gana el más nuevo con papelera .sgdp-papelera/, conserva ambos en
   conflicto, mueve a la papelera los PDF gemelos de nombre antiguo y pide una clave fija en el código

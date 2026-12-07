@@ -7,21 +7,15 @@ actualizado: 2026-12-06
 
 Lo primero que se lee y lo último que se escribe en cada sesión (regla 10 de la guía raíz). Lo decidido vive en
 `docs/decisiones.md`; lo pendiente, aquí, en §Por hacer, con fecha y dueño. El remoto es **público**: nada personal
-ni del despacho en esta página.
+ni de un cliente en esta página.
 
 ## Hecho
 
 | fecha | qué | dónde se ve |
 |---|---|---|
-| 2026-12-07 | **`script_limpiar_caches`**: `/tmp` sale de la suite por decisión del autor. `system.tmp` era el limpiador con más volumen de los que quedaban a mano, pero aquí `/tmp` es RAM (vaciarlo no da disco y se vacía al reiniciar) y guarda el trabajo en curso de las sesiones abiertas. No se retiró solo de la lista: está prohibido en `BLEACHBIT_EXCEPTO`, que se le pasa como `--except`, para que no vuelva a añadirse | `docs/decisiones.md` §3.7; `script_limpiar_caches/config.sh`; `tests/run.sh -k limpiar_caches` (14) |
-| 2026-12-06 | **`script_limpiar_caches`**, reparto con BleachBit y medición: la entrada `bleachbit` delega en BleachBit lo que la suite no cubre y es seguro sin vigilancia (miniaturas y caché de KDE), y `BLEACHBIT_A_MANO` enumera lo que el timer no corre con su motivo (`estado` muestra cuánto liberaría cada grupo). Se mide en bloques y no en tamaño aparente: `du -b` infla la cifra de un qcow2 disperso | `script_limpiar_caches/README.md` §Reparto con BleachBit; `docs/decisiones.md` §3.6; `tests/run.sh -k limpiar_caches` (14) |
-| 2026-12-06 | **`script_limpiar_caches`**: vacía las cachés que llenan el disco (imágenes de máquina virtual y cachés de Chromium de la aplicación de escritorio, sus paquetes por versión, la caché del usuario, la del navegador Zen, los runtimes de flatpak sin usar y la papelera), cada una con su umbral de tamaño y de antigüedad, y avisa por una notificación de KDE cuando quedan menos de 15 GB libres. Dos timers de usuario (`limpiar-caches.timer` semanal con retraso al azar y `limpiar-caches-aviso.timer` cada media hora), unidades con `%h`, lista `NUNCA` explícita con su motivo y simulación por omisión | `script_limpiar_caches/README.md`; `docs/decisiones.md` §3.6; `tests/run.sh -k limpiar_caches` (9); `systemctl --user list-timers` |
+| 2026-12-07 | **`script_limpiar_caches`, `script_snaps_viejos` y `script_alerta_ram` se van unidas a `qullqa`**: hacían el mismo oficio por separado (las dos primeras liberan espacio y solo se diferenciaban en el permiso; la tercera repetía entero el vigilante de la primera cambiando el recurso) y repetían la fontanería del patrón MCL. En `qullqa` son dos oficios con una sola CLI, un solo `config.sh` y tres unidades en vez de cuatro. Entraron con su historia (`git subtree split`); etiqueta del corte aquí: `antes-unificar-qullqa-2026-12-07`. Lo que cada una hacía está en la historia de este repo y en `qullqa/CLAUDE.md` §De dónde viene cada pieza | `docs/decisiones.md` §3.8; `qullqa/README.md`; `qullqa/tests/run.sh` |
 | 2026-12-06 | **El repo de GitHub pasa a llamarse `scripts-linux`** (antes `scripts_for_linux`): el nombre de GitHub dice el nombre real del proyecto. `origin` reapuntado, `meta/workspace.yml` y la documentación al día; GitHub redirige las URL viejas. La clave de `script_sync_usb` sigue en `~/.config/scripts_for_linux/` (ruta de configuración, no del repo). | `git remote -v`; `meta/workspace.yml` |
-| 2026-11-10 | **`script_snaps_viejos`**: lista las revisiones viejas (deshabilitadas) de los snaps con su tamaño, las retira con sudo y pregunta, o instala `snaps-viejos.timer`, semanal y del sistema, que corre una copia autónoma del ayudante en `/usr/local/sbin`. Falta que el autor lo active con `main.sh instalar --aplicar` | `script_snaps_viejos/README.md`; `tests/run.sh -k snaps_viejos` (6) |
 | 2026-10-31 | Las herramientas de medios (descarga de video, Whisper, fotos) pasan a `raphi` con su historia; el conversor de audio se retira (lo hace `raphi convertir_audio`) | `docs/decisiones.md` §2.7; `raphi/tests/test_backends_medios.py` |
-| 2026-10-31 | **`script_alerta_ram`**, lista viva: la ventana para cerrar apps (PyQt6, `lib/lista_viva.py`) actualiza cada segundo la RAM y su tendencia, y cada 2 s la RAM de cada app y cuánto creció; sigue abierta tras cerrar para ver bajar la RAM. Subcomando `apps`; `kdialog` queda de respaldo | `script_alerta_ram/README.md`; `docs/decisiones.md` §3.5; `tests/run.sh` (48, 2 omitidas) |
-| 2026-10-27 | **`script_alerta_ram`**, ajuste: la ventana para cerrar apps se abre en el 92 % o ante una subida brusca, mide cada 2 s, aparece encima de las demás ventanas (script de KWin) y el sonido suena al subir de nivel | `script_alerta_ram/README.md`; `docs/decisiones.md` §3.5 |
-| 2026-10-27 | **`script_alerta_ram`**: aviso sonoro que escala en volumen e insistencia desde el 90 % de RAM y, desde el 95 %, ventana con las apps abiertas para cerrarlas; servicio systemd de usuario (`main.sh instalar --aplicar`) | `script_alerta_ram/README.md`; `docs/decisiones.md` §3.5; `tests/run.sh -k alerta_ram` (4) |
 | 2026-10-27 | **Las herramientas de archivos y de git salen con su GUI** (sesión 9 de la cola de la auditoría posterior): `git rm` de las siete, que viven con su historia en `filesystem-studio` y `git-studio`; sus pendientes (N-03, N-05–N-10, N-13, N-15 y los de cada herramienta) se fueron con ellas | `docs/decisiones.md` §2.6; `tests/run.sh` (44, 2 omitidas) |
 | 2026-10-06 | ola 4, fase A (agente «linux»): L1–L3, un commit por ítem | la bitácora de abajo; `meta/programa/06-olas/ola-04-reingenieria.md` §2 |
 | 2026-10-06 | ola 4, fase B (agente «studios»): las dos GUI salen al repo `gui-suites`; sus siete backends son suites de primer nivel | la bitácora de abajo; `docs/decisiones.md` §2.5 |
@@ -48,7 +42,7 @@ Prioritarios (seguridad y datos personales):
 
 - 2026-10-06 · dueño: el autor · el historial público conserva un número de documento en `script_dni_a_copia` (commit 23e6d7b); reescribirlo (`git filter-repo`) lo decide el autor. La herramienta ya no está aquí: vive en `herramientas-personales` (privado), con sus pendientes.
 - 2026-10-04 · dueño: el autor · clave de autorización publicada: `script_sync_usb/main.py` ya no la lleva en el código (la lee de un archivo de configuración del usuario o de `SGDP_USB_CLAVE_ESPERADA`, y sin ellas se niega); falta escribir una clave **nueva** en cada máquina que sincroniza (la vieja se da por expuesta: el historial público la conserva) y decidir si se reescribe la historia.
-- 2026-10-04 · dueño: el autor · N-01: `script_sync_usb/main.py` lleva en comentarios y mensajes nombres de personas del despacho (regla 8 de la guía raíz; el doctor D12 no lo detecta): retirarlos del código y, si se quiere, de la historia.
+- 2026-10-04 · dueño: el autor · N-01: `script_sync_usb/main.py` lleva en comentarios y mensajes nombres de personas de un cliente (regla 8 de la guía raíz; el doctor D12 no lo detecta): retirarlos del código y, si se quiere, de la historia.
 
 Registro de tiempo (`script_registro_tiempo`, borrador desde el 2026-10-25):
 
@@ -59,7 +53,6 @@ Registro de tiempo (`script_registro_tiempo`, borrador desde el 2026-10-25):
 
 Estructura del repo:
 
-- 2026-12-07 · dueño: el autor · **se propuso llevar `script_limpiar_caches`, `script_alerta_ram` y `script_snaps_viejos` a un proyecto nuevo de respaldos y mantenimiento**, y están partidas en tres ramas locales `extraer-script_*` (reflog: `subtree split` del 2026-12-07 00:35). Es un cambio estructural (N 3.13): espera auditoría, propuesta, aprobación y `core/renombrar.py` con etiqueta y respaldo verificado; nada se ha borrado de aquí. Mientras las ramas existan, el doctor da tres fallos de RQ-WIP-01 (máximo una rama de trabajo además de `main`), que son esos y no otra cosa. Si se aprueba, el `subtree split` solo se lleva la carpeta de cada suite: hay que mover también sus pruebas de `tests/test_simulacion.py`, sus entradas de `docs/decisiones.md` (§3.5 a §3.7), sus filas de este archivo y regenerar los bloques de suites de los dos repos. La rama de `limpiar_caches` se partió de `997e181` y le falta `299a11d`.
 
 Herramientas:
 
