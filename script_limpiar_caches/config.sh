@@ -57,6 +57,8 @@ DIR_PAPELERA="${XDG_DATA_HOME:-${HOME}/.local/share}/Trash"
 #              versiones  los hijos, guardando los `opcion` más nuevos (bundles por versión)
 #              flatpak    los runtimes que ya no usa ninguna app (`opcion` = instalaciones, p. ej. «user» o «user,system»)
 #              papelera   lo tirado a la papelera (archivos, info y, si existe, expunged)
+#              bleachbit  lo que BleachBit limpia y esta suite no (`opcion` = sus limpiadores; `ruta` y
+#                         `dias` no se usan, porque BleachBit no tiene umbral de antigüedad)
 #   dias       solo lo que no se toca desde hace tantos días (0 = cualquier antigüedad)
 #   mb_min     solo si la entrada ocupa hoy al menos tantos MB (0 = siempre)
 #   opcion     depende del tipo; en «contenido» es el patrón de los hijos que cuentan («*» = todos)
@@ -72,7 +74,27 @@ ENTRADAS=(
     "cache-usuario|contenido|${DIR_CACHE}|14|0|*|~/.cache: modelos descargados, cachés de pytest y de los proyectos"
     "zen|contenido|${DIR_ZEN}|0|100|*|la caché del navegador Zen (flatpak)"
     "flatpak|flatpak|-|0|0|user|los runtimes de flatpak que ya no usa ninguna app"
+    "bleachbit|bleachbit|-|0|0|thumbnails.cache,kde.cache|lo que BleachBit limpia y esta suite no: miniaturas y caché de KDE"
     "papelera|papelera|${DIR_PAPELERA}|30|0|*|la papelera, pasados los días de gracia"
+)
+
+# --- BleachBit ---------------------------------------------------------------
+# La entrada «bleachbit» delega en BleachBit (ya instalado) lo que esta suite no cubre, para que haya
+# un solo timer y no dos herramientas pisándose. Solo entran sus limpiadores seguros sin vigilancia y
+# sin root: miniaturas y caché de KDE se regeneran solas. Fuera quedan, a propósito:
+#   · system.cache y system.trash, que son las entradas «cache-usuario» y «papelera» de esta suite,
+#     con umbral de antigüedad; los de BleachBit no lo tienen y se llevarían también lo de hoy;
+#   · bash.history y los *.recent_documents, que no liberan espacio y borran historial que el autor usa;
+#   · los de BLEACHBIT_A_MANO, de abajo.
+# La lista NUNCA no alcanza a BleachBit (sus rutas las decide él): lo que se le prohíbe va aquí.
+BLEACHBIT_EXCEPTO=""     # limpiadores que nunca se le piden, separados por coma
+
+# Lo que BleachBit puede limpiar y el timer NO corre, con el motivo: `estado` muestra lo que liberaría
+# cada uno y la orden para hacerlo a mano. Formato: "limpiadores|por qué no va en el timer".
+BLEACHBIT_A_MANO=(
+    "system.rotated_logs|pide root: los registros rotados viven en /var/log"
+    "apt.clean,apt.autoclean|pide root: la caché de paquetes de apt"
+    "system.tmp|borraría archivos de aplicaciones abiertas; además /tmp aquí es RAM, no disco"
 )
 
 # --- Qué NO se toca nunca --------------------------------------------------

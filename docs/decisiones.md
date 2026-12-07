@@ -202,3 +202,18 @@ forma de notificar sí es la de `script_alerta_ram`: niveles de más grave a men
 Los dos timers son de usuario y no del sistema —al revés que `script_snaps_viejos`, donde `snap remove`
 exige root— porque todo lo que se limpia cuelga de la carpeta de inicio. Las unidades llevan `%h` y no
 la ruta literal de esa carpeta (normativa 5.1 y 5.3).
+
+Dos añadidos del mismo día. **El reparto con BleachBit** (que ya estaba instalado y configurado, y no
+evitó el 97 %: no tiene timer, así que solo limpia cuando se abre). En vez de dos herramientas
+pisándose, un solo timer: la suite se queda la caché del usuario y la papelera, porque los limpiadores
+equivalentes de BleachBit no tienen umbral de antigüedad y se llevarían también lo de hoy; la entrada
+`bleachbit` le delega lo que la suite no cubre y es seguro sin vigilancia ni root; y `BLEACHBIT_A_MANO`
+enumera lo que el timer no corre con su motivo, de modo que `estado` dice cuánto hay esperando (los
+registros rotados de `/var/log` y la caché de apt piden root; `system.tmp` borraría archivos de
+aplicaciones abiertas). Como con flatpak, a BleachBit no se le pregunta si no tiene su `bleachbit.ini`:
+`--preview` no borra nada pero crea ese archivo, y la simulación no debe escribir.
+
+Y **se mide en bloques, no en tamaño aparente**. `du -b` informa lo que un archivo aparenta, y una
+imagen qcow2 es dispersa: puede aparentar 300 GB y ocupar 20. En la caché del usuario la diferencia
+medida fue de 3,5×, así que la suite prometía un espacio que no existe. La contrapartida, dicha en el
+README, es que de un archivo disperso se informa menos de lo que muestra `ls`, que es lo correcto.

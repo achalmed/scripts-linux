@@ -82,6 +82,25 @@ avisar() {
     return 0
 }
 
+# --- bleachbit_a_mano() ----------------------------------------------------
+# Lo que BleachBit puede limpiar y el timer no corre (BLEACHBIT_A_MANO): cuánto liberaría cada grupo y
+# por qué queda a mano. Solo lee.
+bleachbit_a_mano() {
+    local grupo limpiadores motivo bytes n total=0
+    [ "${#BLEACHBIT_A_MANO[@]}" -gt 0 ] || return 0
+    bleachbit_disponible || return 0
+    log_section "BleachBit, lo que el timer no corre"
+    for grupo in "${BLEACHBIT_A_MANO[@]}"; do
+        IFS='|' read -r limpiadores motivo <<<"$grupo"
+        read -r bytes n <<<"$(bleachbit_cifras "$limpiadores")"
+        total=$(( total + bytes ))
+        log_plain "$(printf '  %-26s %10s  %s' "$limpiadores" "$(formato "$bytes")" "$motivo")"
+    done
+    log_plain ""
+    log_info "a mano liberarían $(formato "$total"): bleachbit --clean <limpiadores> (los de root, con sudo)."
+    return 0
+}
+
 # --- mostrar_estado() ------------------------------------------------------
 mostrar_estado() {
     local libre pct t activo
@@ -96,6 +115,7 @@ mostrar_estado() {
     fi
     log_section "Cachés que se pueden retirar"
     informe
+    bleachbit_a_mano
     log_section "Limpieza periódica"
     for t in "${UNIDAD}.timer:${CALENDARIO}" "${UNIDAD_AVISO}.timer:${CALENDARIO_AVISO}"; do
         if [ -f "$(carpeta_unidades)/${t%%:*}" ]; then

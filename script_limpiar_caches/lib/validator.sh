@@ -22,12 +22,13 @@ validate_entradas() {
             falta=1; continue
         fi
         case "$tipo" in
-            contenido|versiones|flatpak|papelera) ;;
-            *) log_error "tipo desconocido «${tipo}» en la entrada ${id} (contenido · versiones · flatpak · papelera)."; falta=1 ;;
+            contenido|versiones|flatpak|papelera|bleachbit) ;;
+            *) log_error "tipo desconocido «${tipo}» en la entrada ${id} (contenido · versiones · flatpak · papelera · bleachbit)."; falta=1 ;;
         esac
         case "$dias" in ''|*[!0-9]*) log_error "«dias» no es un número en la entrada ${id}: ${dias}"; falta=1 ;; esac
         case "$mb_min" in ''|*[!0-9]*) log_error "«mb_min» no es un número en la entrada ${id}: ${mb_min}"; falta=1 ;; esac
-        if [ "$tipo" != flatpak ] && protegida "$ruta"; then
+        # flatpak y bleachbit no llevan ruta: la suya la decide la herramienta (ver BLEACHBIT_EXCEPTO)
+        if [ "$tipo" != flatpak ] && [ "$tipo" != bleachbit ] && protegida "$ruta"; then
             log_error "la entrada ${id} apunta a ${ruta}, que la lista NUNCA de config.sh protege (${NUNCA_MOTIVO})."
             falta=1
         fi
@@ -82,6 +83,24 @@ validate_aviso() {
     if ! command -v paplay &>/dev/null; then
         log_warn "falta «paplay»: el aviso no sonará."
     fi
+    return 0
+}
+
+# --- validate_bleachbit() --------------------------------------------------
+# La entrada «bleachbit» delega en una herramienta externa. Si no está, se avisa y se sigue: las otras
+# nueve entradas no dependen de ella. El aviso solo sale si alguna entrada la pide.
+validate_bleachbit() {
+    local entrada tipo
+    for entrada in "${ENTRADAS[@]}"; do
+        IFS='|' read -r _ tipo _ _ _ _ _ <<<"$entrada"
+        [ "$tipo" = bleachbit ] || continue
+        if ! command -v bleachbit &>/dev/null; then
+            log_warn "falta «bleachbit»: la entrada que delega en él no hará nada (apt install bleachbit)."
+        elif [ ! -f "${DIR_CONFIG}/bleachbit/bleachbit.ini" ]; then
+            log_warn "BleachBit no tiene ${DIR_CONFIG}/bleachbit/bleachbit.ini: ábrelo una vez para que lo cree."
+        fi
+        return 0
+    done
     return 0
 }
 

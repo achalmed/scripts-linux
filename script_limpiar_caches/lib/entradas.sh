@@ -133,6 +133,54 @@ flatpak_bytes() {
         } END { printf "%d\n", total + 0 }'
 }
 
+# --- bleachbit_disponible() ------------------------------------------------
+# Returns: 0 si bleachbit está instalado y ya tiene su archivo de configuración.
+# Preguntarle en seco ESCRIBE ese archivo si no existe (igual que flatpak con su instalación), y la
+# simulación no debe escribir nada; además, si nunca se abrió no hay nada configurado que limpiar.
+bleachbit_disponible() {
+    command -v bleachbit &>/dev/null || return 1
+    [ -f "${DIR_CONFIG}/bleachbit/bleachbit.ini" ] || return 1
+    return 0
+}
+
+# --- bleachbit_excepto() ---------------------------------------------------
+# Output: los --except que pide BLEACHBIT_EXCEPTO (la lista NUNCA no alcanza a los limpiadores de
+# BleachBit: sus rutas las decide él, así que las exclusiones de esta entrada son las suyas).
+bleachbit_excepto() {
+    local limpiador
+    for limpiador in ${BLEACHBIT_EXCEPTO//,/ }; do
+        [ -n "$limpiador" ] && printf '%s\n' "--except=${limpiador}"
+    done
+    return 0
+}
+
+# --- bleachbit_cifras() ----------------------------------------------------
+# Arguments: $1 limpiadores separados por coma. Output: «bytes archivos» de su previsualización, que
+# no borra nada. BleachBit escribe los tamaños con unidad (552.5MB, 4.1kB, 1.2GiB): se pasan a bytes
+# aquí, decimales o binarias según cómo esté configurado.
+bleachbit_cifras() {
+    local -a excepto=()
+    bleachbit_disponible || { echo "0 0"; return 0; }
+    while IFS= read -r linea; do [ -n "$linea" ] && excepto+=("$linea"); done < <(bleachbit_excepto)
+    bleachbit --preview "${excepto[@]}" ${1//,/ } 2>/dev/null | awk '
+        function bytes(s,    n, u) {
+            n = s + 0
+            u = s; sub(/^[0-9.,]+[[:space:]]*/, "", u)
+            if (u ~ /^[kK]i/) n *= 1024
+            else if (u ~ /^Mi/) n *= 1048576
+            else if (u ~ /^Gi/) n *= 1073741824
+            else if (u ~ /^Ti/) n *= 1099511627776
+            else if (u ~ /^[kK]/) n *= 1000
+            else if (u ~ /^M/) n *= 1000000
+            else if (u ~ /^G/) n *= 1000000000
+            else if (u ~ /^T/) n *= 1000000000000
+            return n
+        }
+        /^Disk space to be recovered:/ { tam = bytes($NF) }
+        /^Files to be deleted:/        { n = $NF + 0 }
+        END { printf "%d %d\n", tam + 0, n + 0 }'
+}
+
 # --- candidatos() ----------------------------------------------------------
 # Arguments: $1 tipo, $2 ruta, $3 dias, $4 opcion. Output: una ruta (o un id de flatpak) por línea.
 # `find -mtime +N` es «más de N días»: para «al menos `dias` días» se pide +(dias-1).
@@ -198,6 +246,26 @@ revisar_entrada() {
     IFS='|' read -r E_ID E_TIPO E_RUTA dias mb_min opcion E_QUE <<<"$1"
     E_OCUPA=0; E_LIBERA=0; E_N=0; E_MOTIVO=""; E_LISTA=""
 
+    if [ "$E_TIPO" = bleachbit ]; then
+        # BleachBit no tiene umbral de antigüedad: el campo `dias` de esta entrada no se usa
+        if ! bleachbit_disponible; then
+            E_MOTIVO="BleachBit no está instalado o nunca se abrió (no tiene su bleachbit.ini)"
+            return 1
+        fi
+        read -r E_LIBERA E_N <<<"$(bleachbit_cifras "$opcion")"
+        E_OCUPA="$E_LIBERA"
+        if [ "${E_N:-0}" -eq 0 ]; then
+            E_MOTIVO="nada que retirar"
+            return 1
+        fi
+        if [ "$mb_min" -gt 0 ] && [ "$E_OCUPA" -lt $(( mb_min * 1048576 )) ]; then
+            E_MOTIVO="liberaría $(formato "$E_OCUPA"), menos del mínimo de ${mb_min} MB"
+            E_LIBERA=0
+            return 1
+        fi
+        E_LISTA="$opcion"
+        return 0
+    fi
     if [ "$E_TIPO" = flatpak ]; then
         lista="$(candidatos "$E_TIPO" "$E_RUTA" "$dias" "$opcion")"
     elif [ ! -d "$E_RUTA" ]; then
@@ -245,6 +313,16 @@ revisar_entrada() {
 # Arguments: $1 línea de ENTRADAS (ya revisada), con E_* puestas. Borra lo que E_LISTA dice.
 retirar_entrada() {
     local ruta opcion fallos=0
+    if [ "$E_TIPO" = bleachbit ]; then
+        local -a excepto=()
+        while IFS= read -r ruta; do [ -n "$ruta" ] && excepto+=("$ruta"); done < <(bleachbit_excepto)
+        if bleachbit --clean "${excepto[@]}" ${E_LISTA//,/ } >/dev/null 2>&1; then
+            log_ok "${E_ID}: BleachBit retiró ${E_N} archivo(s), $(formato "$E_LIBERA") liberados."
+            return 0
+        fi
+        log_warn "${E_ID}: BleachBit falló; queda para el próximo pase."
+        return 1
+    fi
     if [ "$E_TIPO" = flatpak ]; then
         IFS='|' read -r _ _ _ _ _ opcion _ <<<"$1"
         for ruta in ${opcion//,/ }; do

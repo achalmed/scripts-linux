@@ -37,7 +37,7 @@ main() {
 
     # --- FASE 3: Validar lo que el subcomando necesita ---------------------
     case "${OPT_SUBCOMANDO}" in
-        estado|limpiar)          validate_binarios; validate_entradas; validate_niveles ;;
+        estado|limpiar)          validate_binarios; validate_entradas; validate_niveles; validate_bleachbit ;;
         avisar)                  validate_binarios; validate_entradas; validate_niveles; validate_aviso ;;
         instalar)                validate_entradas; validate_niveles; validate_plantillas ;;
         desinstalar)             validate_plantillas ;;

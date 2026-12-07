@@ -20,11 +20,12 @@ depende_de:
 - coreutils (du, df)
 - findutils (find)
 - flatpak
+- bleachbit (opcional: la entrada que le delega se salta si falta)
 - libnotify (notify-send)
 - paplay (PipeWire o PulseAudio)
 - systemd de usuario
 - core/env.sh
 - core/shell-lib/logger.sh
 timer: limpiar-caches.timer
-pruebas: tests/run.sh -k limpiar_caches   # desde la raíz del repo; 9 pruebas: nada escribe sin --aplicar, los umbrales deciden y lo excluido no se toca
-nota: "Nada pide root: los dos timers son de usuario y las unidades llevan %h, no la carpeta de inicio. El segundo timer es limpiar-caches-aviso.timer, que cada media hora solo mira el espacio libre y lo notifica por KDE. Qué se limpia, qué no se toca nunca (lista NUNCA), el calendario y los umbrales de tamaño y de antigüedad están en config.sh."
+pruebas: tests/run.sh -k limpiar_caches   # desde la raíz del repo; 14 pruebas: nada escribe sin --aplicar, los umbrales deciden, lo excluido no se toca y las cifras de BleachBit se convierten bien
+nota: "Nada pide root: los dos timers son de usuario y las unidades llevan %h, no la carpeta de inicio. El segundo timer es limpiar-caches-aviso.timer, que cada media hora solo mira el espacio libre y lo notifica por KDE. Qué se limpia, qué no se toca nunca (lista NUNCA), el calendario y los umbrales de tamaño y de antigüedad están en config.sh. La entrada «bleachbit» le delega lo que esta suite no cubre y es seguro sin vigilancia; BLEACHBIT_A_MANO enumera lo que el timer no corre y por qué."

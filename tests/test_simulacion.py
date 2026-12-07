@@ -187,6 +187,53 @@ def test_limpiar_caches_nunca_protege():
     assert r.stdout.split() == [esperado for _, esperado in casos]
 
 
+def test_limpiar_caches_bleachbit_no_se_le_pregunta_en_vano(entorno):
+    """Con un ``HOME`` temporal, a BleachBit no se le pregunta: hacerlo escribiría su ``bleachbit.ini``.
+
+    ``bleachbit --preview`` no borra nada, pero crea su archivo de configuración si no existe —la misma
+    trampa que flatpak con su instalación—, y la simulación no debe escribir. Por eso la entrada exige
+    que el ``.ini`` ya esté; aquí no está, así que la entrada se salta y nada se escribe.
+    """
+    home, trabajo, env = entorno
+    r = correr_sin_escribir(["bash", str(REPO / "script_limpiar_caches" / "main.sh"), "estado"],
+                            home.parent, trabajo, env)
+    assert "BleachBit no está instalado o nunca se abrió" in r.stdout
+    assert not (home / ".config" / "bleachbit").exists()
+
+
+@pytest.mark.parametrize("tamano, esperado", [
+    ("552.5MB", 552_500_000),      # decimal, como lo escribe por omisión (units_iec = False)
+    ("1.5GiB", 1_610_612_736),     # binario, si se configuran unidades IEC
+    ("4.1kB", 4_100),
+    ("0B", 0),
+])
+def test_limpiar_caches_bleachbit_unidades(tmp_path, tamano, esperado):
+    """Las cifras de BleachBit llegan con unidad en el texto: se convierten a bytes, decimales o IEC.
+
+    Un ``bleachbit`` de pega en el PATH devuelve una previsualización fija: así se prueba la conversión
+    sin depender de la herramienta ni de lo que haya hoy en el disco.
+    """
+    casa = tmp_path / "casa"
+    (casa / ".config" / "bleachbit").mkdir(parents=True)
+    (casa / ".config" / "bleachbit" / "bleachbit.ini").write_text("[bleachbit]\n", encoding="utf-8")
+    falso = tmp_path / "bin"
+    falso.mkdir()
+    (falso / "bleachbit").write_text(
+        "#!/bin/sh\n"
+        f'echo "Disk space to be recovered: {tamano}"\n'
+        'echo "Files to be deleted: 3041"\n', encoding="utf-8")
+    (falso / "bleachbit").chmod(0o755)
+
+    suite = REPO / "script_limpiar_caches"
+    guion = (f'source "{suite}/config.sh"; source "{suite}/lib/logger.sh"; '
+             f'source "{suite}/lib/entradas.sh"; bleachbit_cifras thumbnails.cache')
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "LOG_FILE"))}
+    env.update({"HOME": str(casa), "PATH": f"{falso}:{env['PATH']}", "LC_ALL": "C.UTF-8"})
+    r = subprocess.run(["bash", "-c", guion], env=env, capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.split() == [str(esperado), "3041"]
+
+
 def test_limpiar_caches_umbrales_y_exclusiones(tmp_path):
     """Sobre una casa falsa: los umbrales de tamaño y de antigüedad deciden, y lo excluido no se toca.
 

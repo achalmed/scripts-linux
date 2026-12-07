@@ -10,9 +10,9 @@ estado: activo
 Retira las cachés de las herramientas que vuelven a crecer y avisa antes de que el disco se acabe.
 
 - Escribe en: archivos, sistema · simula por defecto: sí
-- Depende de: coreutils (du, df), findutils (find), flatpak, libnotify (notify-send), paplay (PipeWire o PulseAudio), systemd de usuario, core/env.sh, core/shell-lib/logger.sh
+- Depende de: coreutils (du, df), findutils (find), flatpak, {'bleachbit (opcional': 'la entrada que le delega se salta si falta)'}, libnotify (notify-send), paplay (PipeWire o PulseAudio), systemd de usuario, core/env.sh, core/shell-lib/logger.sh
 - Timer: `limpiar-caches.timer`
-- Nota: Nada pide root: los dos timers son de usuario y las unidades llevan %h, no la carpeta de inicio. El segundo timer es limpiar-caches-aviso.timer, que cada media hora solo mira el espacio libre y lo notifica por KDE. Qué se limpia, qué no se toca nunca (lista NUNCA), el calendario y los umbrales de tamaño y de antigüedad están en config.sh.
+- Nota: Nada pide root: los dos timers son de usuario y las unidades llevan %h, no la carpeta de inicio. El segundo timer es limpiar-caches-aviso.timer, que cada media hora solo mira el espacio libre y lo notifica por KDE. Qué se limpia, qué no se toca nunca (lista NUNCA), el calendario y los umbrales de tamaño y de antigüedad están en config.sh. La entrada «bleachbit» le delega lo que esta suite no cubre y es seguro sin vigilancia; BLEACHBIT_A_MANO enumera lo que el timer no corre y por qué.
 
 Comandos:
 
@@ -57,7 +57,22 @@ caché que se regenera en minutos se vacía entera y una que guarda trabajo reci
 | `cache-usuario` | el contenido de la caché del usuario (modelos, pytest, proyectos) | más de 14 días |
 | `zen` | la caché del navegador Zen (flatpak) | desde 100 MB |
 | `flatpak` | los runtimes que ya no usa ninguna app, en la instalación del usuario | — |
+| `bleachbit` | lo que BleachBit limpia y esta suite no: miniaturas y caché de KDE | — |
 | `papelera` | la papelera | más de 30 días |
+
+### Reparto con BleachBit
+
+BleachBit ya estaba instalado y configurado cuando el disco llegó al 97 %, y no lo evitó: no tiene
+timer, así que solo limpia cuando se abre, y no tiene limpiador para lo que de verdad creció. De ahí el
+reparto, con un solo timer:
+
+- **Esta suite** se queda la caché del usuario y la papelera: los limpiadores equivalentes de BleachBit
+  (`system.cache`, `system.trash`) no tienen umbral de antigüedad y se llevarían también lo de hoy.
+- **La entrada `bleachbit`** le delega lo que esta suite no cubre y es seguro sin vigilancia ni root.
+- **`BLEACHBIT_A_MANO`** enumera lo que el timer no corre, con su motivo, y `estado` dice cuánto hay
+  esperando: los registros rotados de `/var/log` y la caché de apt (piden root) y `system.tmp`
+  (borraría archivos de aplicaciones abiertas, y aquí `/tmp` es RAM). Fuera quedan `bash.history` y los
+  `*.recent_documents`: no liberan espacio y borran historial que se usa.
 
 **Nunca se toca**, y está como lista explícita en `config.sh` con el motivo de cada una: los entornos
 conda con que corren `datafw`, `simuladores` y `divulgacion` (normativa 5.6); las sesiones ya iniciadas
@@ -91,7 +106,7 @@ journalctl --user -u limpiar-caches                   # lo que retiró cada vez
 | `main.sh` | orquesta: argumentos, logger, validación, subcomando |
 | `config.sh` | el calendario, los umbrales, la tabla `ENTRADAS` y la lista `NUNCA` con su motivo |
 | `lib/cli.sh`, `lib/logger.sh`, `lib/validator.sh` | argumentos, envoltorio del logger de `core/`, dependencias y coherencia de la configuración |
-| `lib/entradas.sh` | el guardia de exclusión, qué ocupa cada caché, qué se puede retirar y el borrado |
+| `lib/entradas.sh` | el guardia de exclusión, qué ocupa cada caché, qué se puede retirar, el borrado y el puente con BleachBit |
 | `lib/aviso.sh` | el espacio libre, los niveles y la notificación de KDE |
 | `lib/servicio.sh` | instala y desinstala los dos timers; renderiza las unidades con `%h` |
 | `systemd/*.in` | las plantillas de las cuatro unidades (limpieza y aviso, cada una con su `.service` y su `.timer`) |
@@ -115,5 +130,9 @@ journalctl --user -u limpiar-caches                   # lo que retiró cada vez
   es menos de lo que `ls` muestra.
 - **Un nombre de archivo con un salto de línea dentro no se cuenta ni se borra**: las listas van por
   líneas. Los nombres con espacios y tildes sí.
+- **A BleachBit no se le pregunta sin su `bleachbit.ini`**: `--preview` no borra nada pero crea ese
+  archivo si falta, y la simulación no debe escribir; si se reinstala, hay que abrirlo una vez. Su
+  entrada se salta y lo dice. La lista `NUNCA` tampoco le alcanza (sus rutas las decide él): lo que se
+  le quiera prohibir va en `BLEACHBIT_EXCEPTO`, que se le pasa como `--except`.
 - **El aviso necesita sesión gráfica**: sin ella `notify-send` falla en silencio y el aviso queda en el
   journal. Si falta `paplay`, no suena.
