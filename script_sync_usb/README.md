@@ -24,6 +24,13 @@ sincronizar_usb.sh --local <carpeta> --usb <montaje> [--dry-run]
 
 ## Qué es
 
+**No es un respaldo, y conviene decirlo primero** porque lo parece: escribe en un disco externo. Un respaldo va en
+una sola dirección, conserva historia y su éxito se mide en no perder nada; esto va en **las dos** direcciones, no
+guarda versiones anteriores más allá de su papelera y su éxito se mide en que dos personas vean lo mismo. Es
+**transporte y colaboración** entre las laptops de dos personas, no preservación. Las copias del ecosistema las
+hace `waqaychay` y la limpieza de disco, `pichay`; esta herramienta no se mete con ninguna de las dos
+(`docs/decisiones.md` §3.8).
+
 Sincroniza en ambas direcciones la carpeta local `SGDP` de un equipo con su copia en un USB que va y viene entre
 dos equipos. No es una herramienta genérica de carpetas: está atada a la carpeta `SGDP` y a la convención de
 nombres del archivo documental del SGDP.

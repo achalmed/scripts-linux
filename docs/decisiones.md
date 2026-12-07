@@ -256,7 +256,16 @@ La auditoría le dio la razón y encontró más de lo que había señalado:
   y tres `servicio.sh`, casi idénticos.
 
 `script_sync_usb` tampoco se va, y es importante por qué: no borra nada y no vigila nada; mueve archivos
-entre dos equipos por un USB. Es transporte, no mantenimiento. Meterlo sería cometer el mismo error que
+entre dos equipos por un USB. Es transporte, no mantenimiento. El autor volvió a preguntarlo el 2026-12-07
+—«¿esto para qué es? ¿hace función de respaldo también?»— y la respuesta, comprobada leyendo el código, es
+que no: va en **las dos** direcciones, no propaga supresiones, conserva ambas versiones en conflicto y su
+papelera es para deshacer una sobrescritura, no para guardar historia. Un respaldo va en una dirección y se
+mide en no perder nada; esto se mide en que dos personas vean lo mismo. Meterlo en `waqaychay` sería el mismo
+error que meter la alerta de RAM en `pichay`.
+
+Dicho eso, su casa natural tampoco es este repo: está **atada al archivo documental de un cliente** (
+su carpeta, su convención de nombres y su clave), así que pertenece a `qillqa`, no a una colección de utilidades de
+Linux. Queda anotado en `estado.md` como pendiente del autor; no se mueve sin su decisión. Meterlo sería cometer el mismo error que
 el autor reclama, en el otro sentido. Lo mismo vale para `script_registro_tiempo`, cuyo `suite.yml`
 declara `objetivo: personal`: son horas de lectura y tareas, y está aquí solo porque «es un script de
 Linux», que no es un criterio de dominio.

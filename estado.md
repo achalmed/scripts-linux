@@ -39,6 +39,12 @@ nada en curso
 
 ## Por hacer
 
+- 2026-12-07 · **`script_sync_usb` pertenece a `qillqa`, no a este repo** (dueño: autor): está atada al archivo
+  documental de un cliente —su carpeta, su convención de nombres y su clave— y la usan dos personas, no
+  el autor. Aquí está solo porque es un script de Linux, que no es un criterio de dominio. No es un respaldo (lo
+  preguntó el 2026-12-07 y se comprobó leyendo el código: va en las dos direcciones y no guarda historia), así que
+  tampoco va a `waqaychay`. Moverla es cambio estructural y toca un repo del cliente: espera su decisión.
+
 Prioritarios (seguridad y datos personales):
 
 - 2026-10-06 · dueño: el autor · el historial público conserva un número de documento en `script_dni_a_copia` (commit 23e6d7b); reescribirlo (`git filter-repo`) lo decide el autor. La herramienta ya no está aquí: vive en `herramientas-personales` (privado), con sus pendientes.
