@@ -57,6 +57,10 @@ Registro de tiempo (`script_registro_tiempo`, borrador desde el 2026-10-25):
 - 2026-10-25 · dueño: el autor · `planificar` no crea etiquetas ni proyectos (la API REST no puede): si se quiere, que el plugin los cree al recibir un plan; hoy los crea solo desde `estructura_sp`.
 
 
+Estructura del repo:
+
+- 2026-12-07 · dueño: el autor · **se propuso llevar `script_limpiar_caches`, `script_alerta_ram` y `script_snaps_viejos` a un proyecto nuevo de respaldos y mantenimiento**, y están partidas en tres ramas locales `extraer-script_*` (reflog: `subtree split` del 2026-12-07 00:35). Es un cambio estructural (N 3.13): espera auditoría, propuesta, aprobación y `core/renombrar.py` con etiqueta y respaldo verificado; nada se ha borrado de aquí. Mientras las ramas existan, el doctor da tres fallos de RQ-WIP-01 (máximo una rama de trabajo además de `main`), que son esos y no otra cosa. Si se aprueba, el `subtree split` solo se lleva la carpeta de cada suite: hay que mover también sus pruebas de `tests/test_simulacion.py`, sus entradas de `docs/decisiones.md` (§3.5 a §3.7), sus filas de este archivo y regenerar los bloques de suites de los dos repos. La rama de `limpiar_caches` se partió de `997e181` y le falta `299a11d`.
+
 Herramientas:
 
 - 2026-10-04 · dueño: el autor · N-04: `sincronizar_usb.bat` llama a un archivo que no existe; debe invocar `main.py`.
