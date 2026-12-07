@@ -38,12 +38,9 @@ herramienta que se toque, `estado.md` (dónde está y qué queda pendiente) y `d
   simulación **no es la misma en todas las suites**: compruébala en su `--help` o en su `suite.yml`
   antes de escribirla en un README. Un script nuevo de un solo archivo se lleva al patrón modular
   antes de ampliarlo; los bugs que esa migración corrija van al mensaje de commit, no al README.
-- **Las herramientas de archivos y de git no viven aquí**: desde el 2026-10-27 están, con su GUI, en los repos
-  `filesystem-studio` y `git-studio` (`docs/decisiones.md` §2.6). Una herramienta nueva de ese ámbito va allí.
-- **Las de espacio en disco y vigilancia de recursos tampoco**: desde el 2026-12-07 están unidas en el repo
-  `qullqa` (`docs/decisiones.md` §3.8). Allí fueron `script_limpiar_caches`, `script_snaps_viejos` y
-  `script_alerta_ram`, que hacían el mismo oficio por separado. Una herramienta nueva que libere disco, que
-  mire un recurso y avise, o que respalde, **no se añade aquí**: es una entrada o un oficio de Qullqa.
+- **Hay ámbitos que ya no viven aquí**: archivos y git, en `filesystem-studio` y `git-studio` (`docs/decisiones.md`
+  §2.6); espacio en disco y vigilancia de recursos, unidos en `qullqa` (§3.8). Una herramienta nueva de esos
+  ámbitos —o que libere disco, mire un recurso y avise, o respalde— **no se añade aquí**.
 - **Lo generado no se edita**: los bloques `<!-- suite:inicio -->`/`<!-- suites:inicio -->` de los
   README salen de los `suite.yml` (`core/suites.py generar --aplicar`); el índice de
   `docs/README.md`, de `core/docs.py indice`; `reports/` no se versiona.
@@ -77,19 +74,16 @@ simulación sobre un `HOME` temporal y no debe escribir nada; una suite nueva qu
 
 ## Detalles que cuesta redescubrir
 
-- **Nombres que despistan**: el árbol, los hard links y Git Studio ya no están aquí (`filesystem-studio`,
-  `git-studio`; `docs/decisiones.md` §2.6); el PDF, la descarga de video, la transcripción y las fotos viven en
-  `raphi` (`docs/decisiones.md` §1.2 y §2.7). Una herramienta nueva de documentos, imágenes, audio o video va allí.
+- **Nombres que despistan**: el árbol, los hard links y Git Studio están en `filesystem-studio` y `git-studio`
+  (§2.6); el PDF, la descarga de video, la transcripción y las fotos, en `raphi` (§1.2 y §2.7), y allí va lo nuevo.
 - **Aquí no hay herramienta de respaldo ni de limpieza**: la preservación tiene una sola
-  (`meta/respaldos/bin/respaldar.sh`, que pasa a `qullqa` en su fase siguiente) y la limpieza de disco vive en
-  `qullqa` (`docs/decisiones.md` §1.8 y §3.8). No se añade otra.
+  (`meta/respaldos/bin/respaldar.sh`, que pasa a `qullqa`) y la limpieza, también en `qullqa` (§1.8 y §3.8).
 - **`script_sync_usb` está atada al archivo documental del SGDP** (`docs/decisiones.md` §3.2):
   sincroniza una carpeta `SGDP`, gana el más nuevo con papelera .sgdp-papelera/, conserva ambos en
   conflicto, mueve a la papelera los PDF gemelos de nombre antiguo y pide una clave fija en el código
   (`SGDP_USB_CLAVE` la evita; `--si` omite la confirmación). Nunca escribas la clave en un documento.
-- **Lo personal no entra aquí**: `script_dni_a_copia` y `script_firma_digital` viven en
-  `herramientas-personales` (privado, sin remoto; `docs/decisiones.md` §1.7). Una herramienta nueva que
-  trabaje con documentos o datos personales va allí, no a este repo público.
+- **Lo personal no entra aquí**: `script_dni_a_copia` y `script_firma_digital` viven en `herramientas-personales`
+  (privado, sin remoto; `docs/decisiones.md` §1.7). Lo que trabaje con datos personales va allí, no a este repo público.
 ## Dónde está cada cosa
 
 | pregunta | documento |
