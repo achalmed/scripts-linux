@@ -217,3 +217,16 @@ Y **se mide en bloques, no en tamaño aparente**. `du -b` informa lo que un arch
 imagen qcow2 es dispersa: puede aparentar 300 GB y ocupar 20. En la caché del usuario la diferencia
 medida fue de 3,5×, así que la suite prometía un espacio que no existe. La contrapartida, dicha en el
 README, es que de un archivo disperso se informa menos de lo que muestra `ls`, que es lo correcto.
+
+**3.7 `/tmp` no se limpia desde esta suite** (2026-12-07, decisión del autor). `system.tmp` de BleachBit
+era el limpiador con más volumen de los que quedaban a mano (619 MB), y aun así sale de la lista por dos
+razones que se midieron al ir a correrlo. En este equipo `/tmp` es RAM: vaciarlo no devuelve ni un byte
+de disco, que es el problema que esta suite resuelve, y además se vacía solo al reiniciar. Y guarda
+trabajo vivo: el 2026-12-06, de los 5327 archivos que BleachBit iba a borrar, 712 colgaban de los
+directorios de trabajo de las sesiones de Claude Code abiertas en ese momento, incluida la que estaba
+haciendo la medición. BleachBit no sabe excluir una ruta, solo un limpiador
+entero, así que no existe una variante que se pueda dejar puesta.
+
+No se retiró solo de la lista: está prohibido en `BLEACHBIT_EXCEPTO`, que se le pasa como `--except`
+(comprobado: con esa bandera la previsualización no devuelve ninguna cifra). Un comentario se borra;
+una prohibición activa sigue valiendo si alguien vuelve a poner el limpiador en una entrada.

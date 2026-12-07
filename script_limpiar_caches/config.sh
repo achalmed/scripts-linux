@@ -85,16 +85,22 @@ ENTRADAS=(
 #   · system.cache y system.trash, que son las entradas «cache-usuario» y «papelera» de esta suite,
 #     con umbral de antigüedad; los de BleachBit no lo tienen y se llevarían también lo de hoy;
 #   · bash.history y los *.recent_documents, que no liberan espacio y borran historial que el autor usa;
+#   · system.tmp, prohibido en BLEACHBIT_EXCEPTO (ver abajo);
 #   · los de BLEACHBIT_A_MANO, de abajo.
 # La lista NUNCA no alcanza a BleachBit (sus rutas las decide él): lo que se le prohíbe va aquí.
-BLEACHBIT_EXCEPTO=""     # limpiadores que nunca se le piden, separados por coma
+# `system.tmp` está prohibido por decisión del autor (2026-12-07) y no solo omitido: aunque alguien lo
+# pusiera en una entrada o en BLEACHBIT_A_MANO, el --except lo anula. /tmp no se limpia desde esta
+# suite porque aquí es RAM (se vacía al reiniciar, no da disco) y porque guarda el trabajo en curso de
+# las sesiones abiertas: al medirlo, la mayoría de lo que BleachBit iba a borrar eran los directorios de
+# trabajo de las sesiones de Claude Code. Y BleachBit no sabe excluir una ruta, solo un limpiador
+# entero, así que no hay versión segura que dejar puesta (el porqué, en docs/decisiones.md §3.7).
+BLEACHBIT_EXCEPTO="system.tmp"   # limpiadores que nunca se le piden, separados por coma
 
 # Lo que BleachBit puede limpiar y el timer NO corre, con el motivo: `estado` muestra lo que liberaría
 # cada uno y la orden para hacerlo a mano. Formato: "limpiadores|por qué no va en el timer".
 BLEACHBIT_A_MANO=(
     "system.rotated_logs|pide root: los registros rotados viven en /var/log"
     "apt.clean,apt.autoclean|pide root: la caché de paquetes de apt"
-    "system.tmp|borraría el trabajo en curso de las sesiones abiertas (712 de 5327 archivos el 2026-12-06); y aquí /tmp es RAM"
 )
 
 # --- Qué NO se toca nunca --------------------------------------------------

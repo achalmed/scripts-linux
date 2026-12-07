@@ -70,11 +70,12 @@ reparto, con un solo timer:
   (`system.cache`, `system.trash`) no tienen umbral de antigüedad y se llevarían también lo de hoy.
 - **La entrada `bleachbit`** le delega lo que esta suite no cubre y es seguro sin vigilancia ni root.
 - **`BLEACHBIT_A_MANO`** enumera lo que el timer no corre, con su motivo, y `estado` dice cuánto hay
-  esperando: los registros rotados de `/var/log` y la caché de apt (piden root) y `system.tmp`, que
-  borraría el trabajo en curso de las sesiones abiertas —el 2026-12-06, 712 de sus 5327 archivos eran
-  de `/tmp/claude-1000`— y que aquí libera RAM, no disco; BleachBit no sabe excluir una ruta, solo un
-  limpiador entero. Fuera quedan `bash.history` y los `*.recent_documents`: no liberan espacio y
-  borran historial que se usa.
+  esperando: los registros rotados de `/var/log` y la caché de apt, que piden root. Fuera quedan
+  `bash.history` y los `*.recent_documents`: no liberan espacio y borran historial que se usa.
+- **`/tmp` no se limpia desde aquí** y `system.tmp` está prohibido en `BLEACHBIT_EXCEPTO`, no solo
+  omitido: aquí `/tmp` es RAM, así que se vacía al reiniciar y no devuelve disco, y guarda el trabajo en
+  curso de las sesiones abiertas (`bleachbit --preview system.tmp` lo lista). El porqué medido, en
+  `docs/decisiones.md` §3.7.
 
 **Nunca se toca**, y está como lista explícita en `config.sh` con el motivo de cada una: los entornos
 conda con que corren `datafw`, `simuladores` y `divulgacion` (normativa 5.6); las sesiones ya iniciadas
@@ -117,9 +118,8 @@ journalctl --user -u limpiar-caches                   # lo que retiró cada vez
 
 - **No cambia por qué crecen**: las cachés vuelven a llenarse; esto solo las vacía cada cierto tiempo.
   Si una se llena en días y no en semanas, se baja el calendario en `config.sh`.
-- **Los registros no se buscan por extensión**: solo se vacía la carpeta de registros de la aplicación.
-  Buscar `*.log` por todas partes borraría archivos de LevelDB, que son estado vivo de la aplicación y
-  se llaman igual.
+- **Los registros no se buscan por extensión**: solo se vacía la carpeta de registros de la aplicación;
+  buscar `*.log` por todas partes borraría archivos de LevelDB, que son estado vivo y se llaman igual.
 - **El tamaño de los runtimes de flatpak es el que informa flatpak** (tamaño instalado, en MB
   decimales): el total de esa entrada es aproximado. `flatpak uninstall --unused` no tiene simulación,
   así que para listarlos se lanza su desinstalación interactiva respondiendo «no», que solo lista.
