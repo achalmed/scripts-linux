@@ -50,6 +50,13 @@ nada en curso
 
 ## Por hacer
 
+- 2026-12-07 · dueño: el autor · **Cuatro rutas citadas en `docs/decisiones.md` ya no existen** y el validador
+  lo marca como retroceso (RQ-DOC-06 · D 4.3: 1 → 4 avisos, ningún fallo): `raphi/motor/`,
+  `meta/respaldos/bin/respaldar.sh`, `core/py-common/gui_comun` y `script_video_downloader/lib/clipper_dash.sh`.
+  Son citas históricas de cosas que se movieron (raphi, waqaychay, gui-comun): decidir si se marcan como
+  históricas o se re-apuntan a donde viven hoy. No lo causó la salida de `sync_usb`: las cuatro ya se citaban
+  antes (`git show bbe6ed6:docs/decisiones.md`).
+
 Prioritarios (seguridad y datos personales):
 
 - 2026-10-06 · dueño: el autor · el historial público conserva un número de documento en `script_dni_a_copia` (commit 23e6d7b); reescribirlo (`git filter-repo`) lo decide el autor. La herramienta ya no está aquí: vive en `herramientas-personales` (privado), con sus pendientes.
