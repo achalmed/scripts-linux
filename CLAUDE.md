@@ -38,9 +38,9 @@ herramienta que se toque, `estado.md` (dónde está y qué queda pendiente) y `d
   simulación **no es la misma en todas las suites**: compruébala en su `--help` o en su `suite.yml`
   antes de escribirla en un README. Un script nuevo de un solo archivo se lleva al patrón modular
   antes de ampliarlo; los bugs que esa migración corrija van al mensaje de commit, no al README.
-- **Hay ámbitos que ya no viven aquí**: archivos y git, en `filesystem-studio` y `git-studio` (`docs/decisiones.md`
-  §2.6); espacio en disco y vigilancia de recursos, unidos en `qullqa` (§3.8). Una herramienta nueva de esos
-  ámbitos —o que libere disco, mire un recurso y avise, o respalde— **no se añade aquí**.
+- **Hay ámbitos que ya no viven aquí**: archivos y git, en `filesystem-studio` y `git-studio` (§2.6); el espacio en
+  disco, en `qullqa` (§3.8). Lo que libere disco va allí. **`script_alerta_ram` sí se queda**: vigilar la memoria y
+  liberar disco son oficios distintos, y el autor lo decidió así (§3.8).
 - **Lo generado no se edita**: los bloques `<!-- suite:inicio -->`/`<!-- suites:inicio -->` de los
   README salen de los `suite.yml` (`core/suites.py generar --aplicar`); el índice de
   `docs/README.md`, de `core/docs.py indice`; `reports/` no se versiona.
@@ -76,8 +76,8 @@ simulación sobre un `HOME` temporal y no debe escribir nada; una suite nueva qu
 
 - **Nombres que despistan**: el árbol, los hard links y Git Studio están en `filesystem-studio` y `git-studio`
   (§2.6); el PDF, la descarga de video, la transcripción y las fotos, en `raphi` (§1.2 y §2.7), y allí va lo nuevo.
-- **Aquí no hay herramienta de respaldo ni de limpieza**: la preservación tiene una sola
-  (`meta/respaldos/bin/respaldar.sh`, que pasa a `qullqa`) y la limpieza, también en `qullqa` (§1.8 y §3.8).
+- **Aquí no hay herramienta de respaldo ni de limpieza de disco**: la preservación tiene una sola
+  (`meta/respaldos/bin/respaldar.sh`) y la limpieza vive en `qullqa` (§1.8 y §3.8).
 - **`script_sync_usb` está atada al archivo documental del SGDP** (`docs/decisiones.md` §3.2):
   sincroniza una carpeta `SGDP`, gana el más nuevo con papelera .sgdp-papelera/, conserva ambos en
   conflicto, mueve a la papelera los PDF gemelos de nombre antiguo y pide una clave fija en el código

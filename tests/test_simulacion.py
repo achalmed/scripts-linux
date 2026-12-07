@@ -101,18 +101,27 @@ PY = sys.executable
 
 # --------------------------------------------------------------------------- sistema
 
-# Las de limpieza de cachés, revisiones viejas de snaps y alerta de RAM viven desde el 2026-12-07 en
-# el repo `qullqa`, que las unió en un solo programa (docs/decisiones.md §3.7); sus pruebas, en
-# qullqa/tests/test_qullqa.py.
+# Las de limpieza de cachés y revisiones viejas de snaps viven desde el 2026-12-07 en el repo `qullqa`,
+# que las unió en un solo programa (docs/decisiones.md §3.8); sus pruebas, en qullqa/tests/test_qullqa.py.
+# La alerta de RAM se quedó aquí por decisión del autor: vigilar la memoria y liberar disco son oficios
+# distintos, con distinto disparador y distinta respuesta.
+
+@pytest.mark.parametrize("sub", ["instalar", "desinstalar", "estado"])
+def test_alerta_ram_sin_aplicar(entorno, sub):
+    """Sin ``--aplicar``, instalar y desinstalar solo informan; estado solo lee."""
+    home, trabajo, env = entorno
+    correr_sin_escribir(["bash", str(REPO / "script_alerta_ram" / "main.sh"), sub], home.parent, trabajo, env)
 
 
-# --------------------------------------------------------------------------- multimedia
+def test_alerta_ram_aplicar_fuera_de_lugar(entorno):
+    """``--aplicar`` con un subcomando que no escribe es un error de argumentos (2), sin escribir."""
+    home, trabajo, env = entorno
+    correr_sin_escribir(["bash", str(REPO / "script_alerta_ram" / "main.sh"), "estado", "--aplicar"],
+                        home.parent, trabajo, env, rc_esperado=(2,))
 
-# Las de audio, video, transcripción y fotos viven desde el 2026-10-31 en raphi (backends/ y su motor); su prueba de
-# simulación, en raphi/tests/test_backends_medios.py.
 
+@requiere("snap")
 
-# --------------------------------------------------------------------------- sincronización
 
 def test_sync_usb_dry_run(entorno):
     """Dos carpetas temporales hacen de laptop y de USB; la clave es de prueba y llega por el entorno."""

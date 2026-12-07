@@ -162,7 +162,7 @@ mediciones, cada 2 s), porque en un equipo sin swap del 95 % al 100 % se pasa en
 se carga en KWin un script por D-Bus solo mientras está abierta (kdialog no tiene «siempre encima» y en Wayland una
 app no puede ponerse delante sola); se prefirió a una regla de ventana en `kwinrulesrc` porque no deja
 configuración persistente que desinstalar.
-Desde el 2026-10-31 la lista es una ventana viva (hoy `qullqa/lib/lista_viva.py`) y no `kdialog`, que solo muestra la foto del
+Desde el 2026-10-31 la lista es una ventana viva (`script_alerta_ram/lib/lista_viva.py`) y no `kdialog`, que solo muestra la foto del
 momento en que se abrió: con la RAM cambiando de segundo en segundo hay que ver qué app crece y si lo cerrado la
 bajó, y para eso la ventana sigue abierta después de cerrar. Es PyQt6 con el Python del sistema (`python3-pyqt6`, lo
 trae Plasma; el servicio corre con `PATH=/usr/bin` y PySide6 no está allí) y cuesta unos 40 MB propios, porque las
@@ -243,23 +243,32 @@ La auditoría le dio la razón y encontró más de lo que había señalado:
   carpeta de inicio y la otra necesita root para `/var/lib/snapd`. Eso justifica dos *modos*, no dos
   programas. Y `snaps_viejos` **nunca llegó a instalarse**: tenía su plantilla de timer desde el
   2026-11-10 y `systemctl list-timers` devolvía cero, con 616 MB acumulados.
-- `alerta_ram` y el aviso de disco de `limpiar_caches` son **el mismo programa escrito dos veces**:
-  «mira un recurso, compara con un umbral, avisa con `notify-send` y `paplay`». Uno miraba la RAM y el
-  otro el disco. El propio código lo admitía: «Mismo trato que `script_alerta_ram` le da a la RAM».
-  Esto no lo había señalado el autor y era la duplicación más cara.
+- `alerta_ram` y el aviso de disco de `limpiar_caches` comparten mecánica —«mira un recurso, compara
+  con un umbral, avisa con `notify-send` y `paplay`»—, y el propio código lo admitía: «Mismo trato que
+  `script_alerta_ram` le da a la RAM». Se unieron, y **el autor lo deshizo el mismo día**: «eso de ram
+  es aparte, no debe ser parte de ese programa». Es la decisión correcta y conviene dejar escrito por
+  qué, para no volver a proponerlo: la presión de RAM se resuelve cerrando aplicaciones *ahora* y
+  obliga a un proceso despierto midiendo cada dos segundos; el disco lleno se resuelve limpiando y
+  basta mirarlo cada media hora. Distinto disparador, distinta respuesta, distinta urgencia. Compartir
+  cuarenta líneas de `sonar()` y `notificar()` no justifica juntarlos. `script_alerta_ram` se queda
+  aquí con su historia, y `qullqa` quedó sin nada residente.
 - Las tres repetían la fontanería del patrón MCL: tres `logger.sh`, tres `cli.sh`, tres `validator.sh`
   y tres `servicio.sh`, casi idénticos.
 
-`script_sync_usb` **no** se va, y es importante por qué: no borra nada y no vigila nada; mueve archivos
+`script_sync_usb` tampoco se va, y es importante por qué: no borra nada y no vigila nada; mueve archivos
 entre dos equipos por un USB. Es transporte, no mantenimiento. Meterlo sería cometer el mismo error que
 el autor reclama, en el otro sentido. Lo mismo vale para `script_registro_tiempo`, cuyo `suite.yml`
 declara `objetivo: personal`: son horas de lectura y tareas, y está aquí solo porque «es un script de
 Linux», que no es un criterio de dominio.
 
-En `qullqa` quedan como dos **oficios** —«espacio» (qué retirar) y «vigía» (qué mirar y avisar)— con una
-sola CLI, un solo `config.sh` y una sola fontanería; los snaps pasan a ser el tipo `snaps` de `ENTRADAS`,
-con su ayudante root. Y tres unidades en vez de cuatro: el vigía es residente por la RAM, así que mira el
-disco en su propio bucle y el timer que existía solo para esa mirada desapareció.
+En `qullqa` quedan las dos con una sola CLI, un solo `config.sh` y una sola fontanería; los snaps pasan a
+ser el tipo `snaps` de `ENTRADAS`, con su ayudante root y la opción `--solo` para que el timer del sistema
+corra esa entrada sin tocar las de la carpeta de inicio. Tres timers, ninguno residente.
 
-Las tres entraron con su historia (`git subtree split`), así que la cadena de custodia se conserva
-(normativa 10.11). La etiqueta del corte, aquí: `antes-unificar-qullqa-2026-12-07`.
+Los **respaldos** tampoco son de `qullqa`: «respaldos y mantenimiento son cosas muy distintas, no van a
+estar juntos» (autor, 2026-12-07). Serán su propio proyecto, fuera de `meta`, y eso se decide aparte.
+
+Entraron con su historia (`git subtree split`), así que la cadena de custodia se conserva (normativa
+10.11). La etiqueta del corte, aquí: `antes-unificar-qullqa-2026-12-07`. `script_alerta_ram` estuvo
+unas horas fuera y volvió con `git checkout 299a11d -- script_alerta_ram`: su historia nunca salió de
+este repo, porque borrar archivos no borra historia.
