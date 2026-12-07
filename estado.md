@@ -3,7 +3,7 @@ tipo: estado
 estado: activo
 actualizado: 2026-11-10
 ---
-# estado.md — scripts-linux (repo `scripts_for_linux`)
+# estado.md — scripts-linux (repo `scripts-linux`)
 
 Lo primero que se lee y lo último que se escribe en cada sesión (regla 10 de la guía raíz). Lo decidido vive en
 `docs/decisiones.md`; lo pendiente, aquí, en §Por hacer, con fecha y dueño. El remoto es **público**: nada personal
@@ -13,6 +13,7 @@ ni del despacho en esta página.
 
 | fecha | qué | dónde se ve |
 |---|---|---|
+| 2026-12-06 | **El repo de GitHub pasa a llamarse `scripts-linux`** (antes `scripts_for_linux`): el nombre de GitHub dice el nombre real del proyecto. `origin` reapuntado, `meta/workspace.yml` y la documentación al día; GitHub redirige las URL viejas. La clave de `script_sync_usb` sigue en `~/.config/scripts_for_linux/` (ruta de configuración, no del repo). | `git remote -v`; `meta/workspace.yml` |
 | 2026-11-10 | **`script_snaps_viejos`**: lista las revisiones viejas (deshabilitadas) de los snaps con su tamaño, las retira con sudo y pregunta, o instala `snaps-viejos.timer`, semanal y del sistema, que corre una copia autónoma del ayudante en `/usr/local/sbin`. Falta que el autor lo active con `main.sh instalar --aplicar` | `script_snaps_viejos/README.md`; `tests/run.sh -k snaps_viejos` (6) |
 | 2026-10-31 | Las herramientas de medios (descarga de video, Whisper, fotos) pasan a `raphi` con su historia; el conversor de audio se retira (lo hace `raphi convertir_audio`) | `docs/decisiones.md` §2.7; `raphi/tests/test_backends_medios.py` |
 | 2026-10-31 | **`script_alerta_ram`**, lista viva: la ventana para cerrar apps (PyQt6, `lib/lista_viva.py`) actualiza cada segundo la RAM y su tendencia, y cada 2 s la RAM de cada app y cuánto creció; sigue abierta tras cerrar para ver bajar la RAM. Subcomando `apps`; `kdialog` queda de respaldo | `script_alerta_ram/README.md`; `docs/decisiones.md` §3.5; `tests/run.sh` (48, 2 omitidas) |
