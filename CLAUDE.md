@@ -29,10 +29,9 @@ herramienta que se toque, `estado.md` (dónde está y qué queda pendiente) y `d
   en orden de dependencia y ejecuta fases numeradas (parsear → logger → validar → confirmar →
   procesar → resumen). La lógica de negocio nunca vive en `main`. **Los tunables nuevos van al
   `config`**, no a un módulo de `lib/`.
-- **Sin rutas de máquina ni logger propio**: la raíz se resuelve con `core/env.sh` o `core/env.py`
-  y `lib/logger.*` envuelve el de `core/`. Las herramientas Bash usan `set -euo pipefail` y
-  resuelven `SCRIPT_DIR` para funcionar desde cualquier directorio; las Python anteponen su carpeta
-  a `sys.path`.
+- **Sin rutas de máquina ni logger propio**: la raíz se resuelve con `core/env.sh` o `core/env.py` y
+  `lib/logger.*` envuelve el de `core/`. Las Bash usan `set -euo pipefail` y resuelven `SCRIPT_DIR` para correr
+  desde cualquier directorio; las Python anteponen su carpeta a `sys.path`.
 - **Lo destructivo pide confirmación** salvo `--no-confirm`/`--auto`/`-y`/`--si`, y la simulación
   (`--dry-run`, `--simulate`, `-d`, `-n`, `--check`) se respeta de punta a punta. La bandera de
   simulación **no es la misma en todas las suites**: compruébala en su `--help` o en su `suite.yml`
@@ -70,7 +69,8 @@ meta/doctor/main.sh --breve
 
 La prueba automática es `tests/run.sh` (pytest; `-k <suite>` para una): cada suite que escribe corre en
 simulación sobre un `HOME` temporal y no debe escribir nada; una suite nueva que escriba entra ahí y declara
-`pruebas:`. Lo demás se prueba con `--help` y con la simulación sobre una carpeta de prueba.
+`pruebas:`. **El intérprete sale del `.venv` de este repo** (`requirements.txt`, creado con
+`--system-site-packages`); si falta, `run.sh` dice las dos órdenes para crearlo. Lo demás se prueba con `--help` y con la simulación sobre una carpeta de prueba.
 
 ## Detalles que cuesta redescubrir
 
