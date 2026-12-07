@@ -131,8 +131,11 @@ INICIO contra la marca de tiempo real con ffprobe, baja solo los segmentos del t
 verificación al camino de siempre.
 
 **3.2 `script_sync_usb` se acepta fuera del patrón** (2026-09-15, `b39900b`, M10 D2). Vino de
-`05_sgdp/sincronizacion_usb` como un solo `main.py` con lanzadores `.sh` y `.bat`; se incorporó
+una carpeta del archivo de un cliente como un solo `main.py` con lanzadores `.sh` y `.bat`; se incorporó
 sin `config` ni `lib/` (patrón `M··`, que `core/suites.py validar` marca como aviso).
+**Cerrada el 2026-12-07**: la herramienta se fue a `qillqa/sync_usb` con sus catorce commits, por dominio y
+porque este repositorio es público y ella nombraba el archivo documental de un cliente (regla 7 de la guía
+raíz). La excepción al patrón se va con ella; aquí ya no hay ninguna.
 
 **3.3 El destino del log se llama `RUTA_LOG`, no `LOG_FILE`** (2026-10-03). `script_backup_suite` y
 `script_video_downloader` asignaban `LOG_FILE` en su `config.sh`, y ese nombre es del logger de

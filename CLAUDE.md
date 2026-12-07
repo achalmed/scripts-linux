@@ -12,7 +12,7 @@ herramienta que se toque, `estado.md` (dónde está y qué queda pendiente) y `d
 ## Reglas que no se negocian
 
 - **Cada suite es autónoma y sigue el patrón `main` + `config` + `lib`**, en Bash y en Python por
-  igual (`core/suite.schema.yml` §`patron`; excepción aceptada: `script_sync_usb`, un solo archivo):
+  igual (`core/suite.schema.yml` §`patron`):
 
   ```
   script_<nombre>/
@@ -61,8 +61,8 @@ python3 core/archivos.py validar scripts-linux     # A01–A14 y D01–D12
 python3 core/suites.py validar                          # cada suite.yml contra el esquema
 python3 core/suites.py generar                          # ¿bloques de README desfasados? (simula)
 python3 core/docs.py verificar scripts-linux        # el índice de docs/ al día
-bash -n scripts-linux/script_sync_usb/main.py           # (o el main.sh de la suite que toques)
-python3 -m py_compile scripts-linux/script_sync_usb/main.py
+bash -n scripts-linux/script_alerta_ram/main.sh         # (o el main.* de la suite que toques)
+python3 -m py_compile scripts-linux/script_registro_tiempo/main.py
 scripts-linux/tests/run.sh                              # cada suite que escribe, en simulación, no escribe nada
 meta/doctor/main.sh --breve
 ```
@@ -77,11 +77,11 @@ simulación sobre un `HOME` temporal y no debe escribir nada; una suite nueva qu
 - **Nombres que despistan**: el árbol, los hard links y Git Studio están en `filesystem-studio` y `git-studio`
   (§2.6); el PDF, la descarga de video, la transcripción y las fotos, en `raphi` (§1.2 y §2.7), y allí va lo nuevo.
 - **Aquí no hay respaldo ni limpieza de disco**: la preservación vive en `waqaychay` y la limpieza en `pichay`
-  (§1.8 y §3.8). `script_sync_usb` **no** es un respaldo: va en las dos direcciones y no conserva historia.
-- **`script_sync_usb` está atada al archivo documental del SGDP** (`docs/decisiones.md` §3.2):
-  sincroniza una carpeta `SGDP`, gana el más nuevo con papelera .sgdp-papelera/, conserva ambos en
-  conflicto, mueve a la papelera los PDF gemelos de nombre antiguo y pide una clave fija en el código
-  (`SGDP_USB_CLAVE` la evita; `--si` omite la confirmación). Nunca escribas la clave en un documento.
+  (§1.8 y §3.8).
+- **`script_sync_usb` ya no está aquí: se fue a `qillqa` el 2026-12-07** (`docs/decisiones.md` §3.2).
+  Estaba atada al archivo documental de un cliente —su carpeta, su convención de nombres y su clave—, y
+  este repositorio es público, así que lo nombraba en el escaparate. Si vuelve a aparecer una herramienta
+  atada a un cliente, su sitio es `qillqa`: ser un script de Linux no es un criterio de dominio.
 - **Lo personal no entra aquí**: `script_dni_a_copia` y `script_firma_digital` viven en `herramientas-personales`
   (privado, sin remoto; `docs/decisiones.md` §1.7). Lo que trabaje con datos personales va allí, no a este repo público.
 ## Dónde está cada cosa

@@ -11,6 +11,17 @@ ni de un cliente en esta página.
 
 ## Hecho
 
+**`script_sync_usb` se va a `qillqa` (2026-12-07).** Aprobado por el autor. La herramienta sincronizaba la carpeta
+documental de un cliente entre dos laptops por un USB, y vivía aquí solo porque es un script de Linux, que no es un
+criterio de dominio. Lo urgente era otra cosa: **este repositorio es público** y la herramienta nombraba en el
+escaparate el sistema documental del cliente, su carpeta, su convención de series, su papelera y sus variables de
+entorno, contra la regla 7 de la guía raíz. Se movió con sus catorce commits (`git subtree split`) a `qillqa/sync_usb`,
+que no tiene remoto, y sus cuatro pendientes propios se fueron con ella al `estado.md` de allí.
+
+Lo que el traslado **no** arregla: la historia pública de este repositorio conserva lo que decía, y uno de sus
+commits llevó la clave de autorización en el código antes de sacarla. Sigue en §Por hacer, porque limpiarlo exige
+reescribir un historial ya publicado y eso lo decide el autor.
+
 | fecha | qué | dónde se ve |
 |---|---|---|
 | 2026-12-07 | **`script_limpiar_caches` y `script_snaps_viejos` se van unidas a `pichay`**: hacían el mismo oficio y solo se diferenciaban en el permiso (una limpia la carpeta de inicio, la otra necesita root para `/var/lib/snapd`), y repetían la fontanería del patrón MCL. En `pichay` quedan con una sola CLI, un solo `config.sh` y tres timers, ninguno residente. Entraron con su historia (`git subtree split`); etiqueta del corte aquí: `antes-unificar-pichay-2026-12-07` | `docs/decisiones.md` §3.8; `pichay/README.md` |
@@ -39,17 +50,9 @@ nada en curso
 
 ## Por hacer
 
-- 2026-12-07 · **`script_sync_usb` pertenece a `qillqa`, no a este repo** (dueño: autor): está atada al archivo
-  documental de un cliente —su carpeta, su convención de nombres y su clave— y la usan dos personas, no
-  el autor. Aquí está solo porque es un script de Linux, que no es un criterio de dominio. No es un respaldo (lo
-  preguntó el 2026-12-07 y se comprobó leyendo el código: va en las dos direcciones y no guarda historia), así que
-  tampoco va a `waqaychay`. Moverla es cambio estructural y toca un repo del cliente: espera su decisión.
-
 Prioritarios (seguridad y datos personales):
 
 - 2026-10-06 · dueño: el autor · el historial público conserva un número de documento en `script_dni_a_copia` (commit 23e6d7b); reescribirlo (`git filter-repo`) lo decide el autor. La herramienta ya no está aquí: vive en `herramientas-personales` (privado), con sus pendientes.
-- 2026-10-04 · dueño: el autor · clave de autorización publicada: `script_sync_usb/main.py` ya no la lleva en el código (la lee de un archivo de configuración del usuario o de `SGDP_USB_CLAVE_ESPERADA`, y sin ellas se niega); falta escribir una clave **nueva** en cada máquina que sincroniza (la vieja se da por expuesta: el historial público la conserva) y decidir si se reescribe la historia.
-- 2026-10-04 · dueño: el autor · N-01: `script_sync_usb/main.py` lleva en comentarios y mensajes nombres de personas de un cliente (regla 8 de la guía raíz; el doctor D12 no lo detecta): retirarlos del código y, si se quiere, de la historia.
 
 Registro de tiempo (`script_registro_tiempo`, borrador desde el 2026-10-25):
 
@@ -63,9 +66,7 @@ Estructura del repo:
 
 Herramientas:
 
-- 2026-10-04 · dueño: el autor · N-04: `sincronizar_usb.bat` llama a un archivo que no existe; debe invocar `main.py`.
 - 2026-10-04 · dueño: el autor · N-11: en `scripts_photo_metadata_suite` no todo se deshace: `embed-date` y `sync-digikam` escriben con `-overwrite_original` sin registro; `fix-names` no tiene `undo`.
-- 2026-10-04 · dueño: el autor · `script_sync_usb` pide la clave aun con `--dry-run`, y en simulación anuncia PDF «apartados» que no mueve.
 - 2026-10-04 · dueño: el autor · N-12: `script_video_downloader` crea su carpeta de archivo aun con `--simulate`.
 - 2026-10-06 · dueño: el autor · `video_downloader --simulate` y `photo_metadata sync-digikam` quedan sin probar (red y base de digiKam).
 - 2026-10-04 · dueño: el autor · `scripts_photo_metadata_suite` carga Pillow y numpy en todos los subcomandos, y `fix-names` exige `exiftool` aunque solo renombre.

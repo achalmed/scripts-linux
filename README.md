@@ -5,13 +5,12 @@ estado: activo
 # scripts-linux/ — utilidades Linux del workspace: herramientas CLI (sus GUI viven en studios)
 
 <!-- suites:inicio -->
-Suites de esta carpeta (3); índice global en `meta/INDICE_SCRIPTS.md`. Patrón: M main · C config · L lib.
+Suites de esta carpeta (2); índice global en `meta/INDICE_SCRIPTS.md`. Patrón: M main · C config · L lib.
 
 | Suite | Carpeta | Objetivo | Escribe en | Simula | Timer | Estado | Patrón |
 |---|---|---|---|---|---|---|---|
 | `alerta_ram` | [scripts-linux/script_alerta_ram](script_alerta_ram/) | sistema | sistema | sí | alerta-ram.service | activo | `MCL` |
 | `registro_tiempo` | [scripts-linux/script_registro_tiempo](script_registro_tiempo/) | personal | vault, archivos, sistema | sí | registro-tiempo.timer | borrador | `MCL` |
-| `sync_usb` | [scripts-linux/script_sync_usb](script_sync_usb/) | sistema | archivos | no |  | activo | `M··` |
 
 <sub>Bloque generado desde los `suite.yml` por `core/suites.py generar` (2026-12-07); no se edita a mano.</sub>
 <!-- suites:fin -->
@@ -20,8 +19,7 @@ Suites de esta carpeta (3); índice global en `meta/INDICE_SCRIPTS.md`. Patrón:
 
 Suites independientes, en Bash y Python 3, para las tareas de escritorio que no tienen una
 herramienta gráfica cómoda o que se repiten demasiado como para hacerlas a mano, del sistema y de uso personal:
-avisar cuando la RAM se acaba (`script_alerta_ram`), registrar el tiempo de trabajo (`script_registro_tiempo`) y
-sincronizar una carpeta por un USB que va y viene (`script_sync_usb`).
+avisar cuando la RAM se acaba (`script_alerta_ram`), registrar el tiempo de trabajo (`script_registro_tiempo`).
 
 Las de espacio en disco tampoco están ya: desde el 2026-12-07, vaciar las cachés y retirar las revisiones viejas de
 los snaps viven unidas en el repo `pichay` (`docs/decisiones.md` §3.8). La alerta de RAM se quedó aquí a propósito:
@@ -38,8 +36,8 @@ Las herramientas de archivos (árbol de proyectos, conteo por extensión, carpet
 `python3 core/suites.py listar` la da para todo el workspace.
 
 **No es** una biblioteca: cada suite es autónoma (`main.*` + `config.*` + `lib/`, `suite.yml`,
-README) y solo comparte `core/` (raíz del workspace y logger). Nada del despacho debe vivir aquí; hoy
-`script_sync_usb` lo incumple en el código (`estado.md` §Por hacer).
+README) y solo comparte `core/` (raíz del workspace y logger). Nada de un cliente debe vivir aquí: por eso `script_sync_usb` se fue a `qillqa`
+el 2026-12-07, a un repositorio sin remoto.
 Tampoco es el lugar de PDF y ofimática: eso vive en `raphi`. El remoto en
 GitHub se llama igual que la carpeta (`scripts-linux`) y es público.
 
@@ -47,7 +45,6 @@ GitHub se llama igual que la carpeta (`scripts-linux`) y es público.
 
 ```bash
 script_alerta_ram/main.sh estado                    # instalar y desinstalar simulan sin --aplicar
-python3 script_sync_usb/main.py --local <carpeta> --usb <montaje> --dry-run
 ```
 
 Regla de oro: simular antes de aplicar. La forma cambia según la suite (`--simulate`,
@@ -58,7 +55,6 @@ cada una, y cada herramienta tiene `--help`.
 
 | carpeta | qué es | dueño / generador |
 |---|---|---|
-| `script_sync_usb/` | Python: sincronización bidireccional carpeta ↔ USB con papelera y conflictos (sin `config`/`lib`, patrón `M··`) | a mano |
 | `estado.md` | dónde está el repo: hecho (con la bitácora de cada ola), en curso, por hacer (con fecha y dueño) y futuro | a mano; primero que se lee y último que se escribe |
 | `tests/` | `test_simulacion.py` (pytest): cada suite que escribe, en simulación, no escribe nada; `run.sh` la corre con la carpeta temporal en `~/.cache` | a mano |
 | `docs/` | lo transversal: `decisiones.md` y, en su README, quién consume estas herramientas | a mano; índice por `core/docs.py indice` |
@@ -94,9 +90,5 @@ La versión de cada herramienta es una constante de su código y la imprime `--v
   Las operaciones destructivas piden confirmación salvo `--no-confirm`/`--auto`/`-y`/`--si`.
 - **El repo es público y su historial conserva datos que ya no están en el código**: un número de documento
   (de `script_dni_a_copia`, que pasó a `herramientas-personales`, privado) y la clave vieja de
-  `script_sync_usb`, que se da por expuesta. Reescribir la historia lo decide el autor (`estado.md` §Por hacer).
-- **`script_sync_usb` está atada al archivo documental del SGDP**: sincroniza una carpeta `SGDP`,
-  aplica su convención de nombres y mueve a la papelera los PDF gemelos con nombre antiguo; su
-  lanzador de Windows está roto (su README).
-- **`script_sync_usb` no sigue el patrón** `main` + `config` + `lib` (un solo archivo con
-  lanzadores `.sh` y `.bat`); `core/suites.py validar` lo marca con aviso.
+  `script_sync_usb`, que se da por expuesta aunque la herramienta ya viva en `qillqa`. Reescribir la
+  historia de un repositorio ya publicado lo decide el autor (`estado.md` §Por hacer).

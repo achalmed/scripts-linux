@@ -58,7 +58,7 @@ def entorno(tmp_path: Path):
     trabajo = tmp_path / "trabajo"
     for d in (home, trabajo, home / ".config", home / ".cache", home / ".local" / "share", home / ".local" / "state"):
         d.mkdir(parents=True, exist_ok=True)
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("LOG_FILE", "SGDP_USB", "GITHUB_TOKEN"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("LOG_FILE", "GITHUB_TOKEN"))}
     env.update({
         "HOME": str(home),
         "XDG_CONFIG_HOME": str(home / ".config"),
@@ -118,19 +118,3 @@ def test_alerta_ram_aplicar_fuera_de_lugar(entorno):
     home, trabajo, env = entorno
     correr_sin_escribir(["bash", str(REPO / "script_alerta_ram" / "main.sh"), "estado", "--aplicar"],
                         home.parent, trabajo, env, rc_esperado=(2,))
-
-
-@requiere("snap")
-
-
-def test_sync_usb_dry_run(entorno):
-    """Dos carpetas temporales hacen de laptop y de USB; la clave es de prueba y llega por el entorno."""
-    home, trabajo, env = entorno
-    local, usb = trabajo / "local", trabajo / "usb"
-    (local / "SGDP" / "2026").mkdir(parents=True)
-    (local / "SGDP" / "2026" / "oficio.txt").write_text("local\n", encoding="utf-8")
-    (usb / "SGDP").mkdir(parents=True)
-    (usb / "SGDP" / "otro.txt").write_text("usb\n", encoding="utf-8")
-    env = dict(env, SGDP_USB_CLAVE="clave-de-prueba", SGDP_USB_CLAVE_ESPERADA="clave-de-prueba")
-    correr_sin_escribir([PY, str(REPO / "script_sync_usb" / "main.py"), "--local", str(local / "SGDP"),
-                         "--usb", str(usb), "--dry-run"], home.parent, trabajo, env)
