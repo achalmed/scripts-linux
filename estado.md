@@ -1,7 +1,7 @@
 ---
 tipo: estado
 estado: activo
-actualizado: 2026-12-06
+actualizado: 2026-12-07
 ---
 # estado.md — scripts-linux (repo `scripts-linux`)
 
@@ -11,16 +11,11 @@ ni de un cliente en esta página.
 
 ## Hecho
 
-**`script_sync_usb` se va a `qillqa` (2026-12-07).** Aprobado por el autor. La herramienta sincronizaba la carpeta
-documental de un cliente entre dos laptops por un USB, y vivía aquí solo porque es un script de Linux, que no es un
-criterio de dominio. Lo urgente era otra cosa: **este repositorio es público** y la herramienta nombraba en el
-escaparate el sistema documental del cliente, su carpeta, su convención de series, su papelera y sus variables de
-entorno, contra la regla 7 de la guía raíz. Se movió con sus catorce commits (`git subtree split`) a `qillqa/sync_usb`,
-que no tiene remoto, y sus cuatro pendientes propios se fueron con ella al `estado.md` de allí.
-
-Lo que el traslado **no** arregla: la historia pública de este repositorio conserva lo que decía, y uno de sus
-commits llevó la clave de autorización en el código antes de sacarla. Sigue en §Por hacer, porque limpiarlo exige
-reescribir un historial ya publicado y eso lo decide el autor.
+**`sync_usb` se va a `qillqa` (2026-12-07).** Aprobado por el autor. Este repositorio es **público** y la herramienta
+nombraba en el escaparate el sistema documental de un cliente, su carpeta, su convención de series, su papelera y sus
+variables de entorno (regla 7 de la guía raíz); vivía aquí solo por ser un script de Linux, que no es un dominio. Se
+fue con sus catorce commits (`git subtree split`) a `qillqa/sync_usb`, que no tiene remoto, y sus cuatro pendientes
+con ella. No arregla la historia ya publicada ni la clave que un commit llevó en el código: eso sigue en §Por hacer.
 
 | fecha | qué | dónde se ve |
 |---|---|---|
@@ -50,12 +45,10 @@ nada en curso
 
 ## Por hacer
 
-- 2026-12-07 · dueño: el autor · **Cuatro rutas citadas en `docs/decisiones.md` ya no existen** y el validador
-  lo marca como retroceso (RQ-DOC-06 · D 4.3: 1 → 4 avisos, ningún fallo): `raphi/motor/`,
-  `meta/respaldos/bin/respaldar.sh`, `core/py-common/gui_comun` y `script_video_downloader/lib/clipper_dash.sh`.
-  Son citas históricas de cosas que se movieron (raphi, waqaychay, gui-comun): decidir si se marcan como
-  históricas o se re-apuntan a donde viven hoy. No lo causó la salida de `sync_usb`: las cuatro ya se citaban
-  antes (`git show bbe6ed6:docs/decisiones.md`).
+- 2026-12-07 · dueño: el autor · **Cuatro rutas citadas en `docs/decisiones.md` ya no existen** y el validador lo
+  marca como retroceso (RQ-DOC-06 · D 4.3: 1 → 4 avisos, 0 fallos): `raphi/motor/`, `meta/respaldos/bin/respaldar.sh`,
+  `core/py-common/gui_comun` y `script_video_downloader/lib/clipper_dash.sh`, citas históricas de cosas que se
+  movieron. Marcarlas como históricas o re-apuntarlas. No lo causó `sync_usb`: ya se citaban en `bbe6ed6`.
 
 Prioritarios (seguridad y datos personales):
 
