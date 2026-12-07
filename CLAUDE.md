@@ -76,8 +76,8 @@ simulación sobre un `HOME` temporal y no debe escribir nada; una suite nueva qu
 
 - **Nombres que despistan**: el árbol, los hard links y Git Studio están en `filesystem-studio` y `git-studio`
   (§2.6); el PDF, la descarga de video, la transcripción y las fotos, en `raphi` (§1.2 y §2.7), y allí va lo nuevo.
-- **Aquí no hay herramienta de respaldo ni de limpieza de disco**: la preservación tiene una sola
-  (`meta/respaldos/bin/respaldar.sh`) y la limpieza vive en `pichay` (§1.8 y §3.8).
+- **Aquí no hay respaldo ni limpieza de disco**: la preservación vive en `waqaychay` y la limpieza en `pichay`
+  (§1.8 y §3.8). `script_sync_usb` **no** es un respaldo: va en las dos direcciones y no conserva historia.
 - **`script_sync_usb` está atada al archivo documental del SGDP** (`docs/decisiones.md` §3.2):
   sincroniza una carpeta `SGDP`, gana el más nuevo con papelera .sgdp-papelera/, conserva ambos en
   conflicto, mueve a la papelera los PDF gemelos de nombre antiguo y pide una clave fija en el código
