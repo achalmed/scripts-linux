@@ -231,7 +231,7 @@ No se retiró solo de la lista: está prohibido en `BLEACHBIT_EXCEPTO`, que se l
 (comprobado: con esa bandera la previsualización no devuelve ninguna cifra). Un comentario se borra;
 una prohibición activa sigue valiendo si alguien vuelve a poner el limpiador en una entrada.
 
-**3.8 Tres suites de este repo se van unidas a `qullqa`** (2026-12-07, decisión del autor). Mirando el
+**3.8 Tres suites de este repo se van unidas a `pichay`** (2026-12-07, decisión del autor). Mirando el
 repo en el gestor de archivos preguntó en qué se diferenciaban `script_limpiar_caches`,
 `script_snaps_viejos` y `script_sync_usb`, y zanjó: «para qué tener varios, prefiero tener uno solo pero
 completo; vas creando uno y otro generando confusiones y duplicidades».
@@ -251,7 +251,7 @@ La auditoría le dio la razón y encontró más de lo que había señalado:
   obliga a un proceso despierto midiendo cada dos segundos; el disco lleno se resuelve limpiando y
   basta mirarlo cada media hora. Distinto disparador, distinta respuesta, distinta urgencia. Compartir
   cuarenta líneas de `sonar()` y `notificar()` no justifica juntarlos. `script_alerta_ram` se queda
-  aquí con su historia, y `qullqa` quedó sin nada residente.
+  aquí con su historia, y `pichay` quedó sin nada residente.
 - Las tres repetían la fontanería del patrón MCL: tres `logger.sh`, tres `cli.sh`, tres `validator.sh`
   y tres `servicio.sh`, casi idénticos.
 
@@ -261,14 +261,14 @@ el autor reclama, en el otro sentido. Lo mismo vale para `script_registro_tiempo
 declara `objetivo: personal`: son horas de lectura y tareas, y está aquí solo porque «es un script de
 Linux», que no es un criterio de dominio.
 
-En `qullqa` quedan las dos con una sola CLI, un solo `config.sh` y una sola fontanería; los snaps pasan a
+En `pichay` quedan las dos con una sola CLI, un solo `config.sh` y una sola fontanería; los snaps pasan a
 ser el tipo `snaps` de `ENTRADAS`, con su ayudante root y la opción `--solo` para que el timer del sistema
 corra esa entrada sin tocar las de la carpeta de inicio. Tres timers, ninguno residente.
 
-Los **respaldos** tampoco son de `qullqa`: «respaldos y mantenimiento son cosas muy distintas, no van a
+Los **respaldos** tampoco son de `pichay`: «respaldos y mantenimiento son cosas muy distintas, no van a
 estar juntos» (autor, 2026-12-07). Serán su propio proyecto, fuera de `meta`, y eso se decide aparte.
 
 Entraron con su historia (`git subtree split`), así que la cadena de custodia se conserva (normativa
-10.11). La etiqueta del corte, aquí: `antes-unificar-qullqa-2026-12-07`. `script_alerta_ram` estuvo
+10.11). La etiqueta del corte, aquí: `antes-unificar-pichay-2026-12-07`. `script_alerta_ram` estuvo
 unas horas fuera y volvió con `git checkout 299a11d -- script_alerta_ram`: su historia nunca salió de
 este repo, porque borrar archivos no borra historia.

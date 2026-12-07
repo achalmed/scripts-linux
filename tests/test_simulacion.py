@@ -101,8 +101,8 @@ PY = sys.executable
 
 # --------------------------------------------------------------------------- sistema
 
-# Las de limpieza de cachés y revisiones viejas de snaps viven desde el 2026-12-07 en el repo `qullqa`,
-# que las unió en un solo programa (docs/decisiones.md §3.8); sus pruebas, en qullqa/tests/test_qullqa.py.
+# Las de limpieza de cachés y revisiones viejas de snaps viven desde el 2026-12-07 en el repo `pichay`,
+# que las unió en un solo programa (docs/decisiones.md §3.8); sus pruebas, en pichay/tests/test_pichay.py.
 # La alerta de RAM se quedó aquí por decisión del autor: vigilar la memoria y liberar disco son oficios
 # distintos, con distinto disparador y distinta respuesta.
 

@@ -39,7 +39,7 @@ herramienta que se toque, `estado.md` (dónde está y qué queda pendiente) y `d
   antes de escribirla en un README. Un script nuevo de un solo archivo se lleva al patrón modular
   antes de ampliarlo; los bugs que esa migración corrija van al mensaje de commit, no al README.
 - **Hay ámbitos que ya no viven aquí**: archivos y git, en `filesystem-studio` y `git-studio` (§2.6); el espacio en
-  disco, en `qullqa` (§3.8). Lo que libere disco va allí. **`script_alerta_ram` sí se queda**: vigilar la memoria y
+  disco, en `pichay` (§3.8). Lo que libere disco va allí. **`script_alerta_ram` sí se queda**: vigilar la memoria y
   liberar disco son oficios distintos, y el autor lo decidió así (§3.8).
 - **Lo generado no se edita**: los bloques `<!-- suite:inicio -->`/`<!-- suites:inicio -->` de los
   README salen de los `suite.yml` (`core/suites.py generar --aplicar`); el índice de

@@ -24,7 +24,7 @@ avisar cuando la RAM se acaba (`script_alerta_ram`), registrar el tiempo de trab
 sincronizar una carpeta por un USB que va y viene (`script_sync_usb`).
 
 Las de espacio en disco tampoco están ya: desde el 2026-12-07, vaciar las cachés y retirar las revisiones viejas de
-los snaps viven unidas en el repo `qullqa` (`docs/decisiones.md` §3.8). La alerta de RAM se quedó aquí a propósito:
+los snaps viven unidas en el repo `pichay` (`docs/decisiones.md` §3.8). La alerta de RAM se quedó aquí a propósito:
 vigilar la memoria y liberar disco son oficios distintos.
 
 Las de medios ya no están aquí: desde el 2026-10-31 descargar video o audio, transcribir con Whisper y ordenar fechas
