@@ -12,4 +12,6 @@ ExecStart=/usr/bin/python3 @SUITE@/main.py rutina --desde-timer
 ExecStart=/usr/bin/python3 @SUITE@/main.py minka --desde-timer
 # Los cursos: plan móvil de ocho semanas; no crea dos veces y solo cambia fechas cuando el autor avanza o se atrasa.
 ExecStart=/usr/bin/python3 @SUITE@/main.py cursos --desde-timer
+# Las etiquetas: un tipo por tarea principal (también lo que acaban de crear rutina, Minka y cursos).
+ExecStart=/usr/bin/python3 @SUITE@/main.py etiquetas --desde-timer
 Nice=10

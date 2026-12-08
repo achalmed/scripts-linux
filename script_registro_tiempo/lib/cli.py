@@ -1,4 +1,4 @@
-"""script_registro_tiempo/lib/cli.py — argumentos: tres órdenes, todas simulan sin --aplicar."""
+"""script_registro_tiempo/lib/cli.py — argumentos: las órdenes de la suite; todas simulan sin --aplicar."""
 from __future__ import annotations
 
 import argparse
@@ -33,9 +33,11 @@ def build_argument_parser() -> argparse.ArgumentParser:
                     help="modo del timer: aplica y calla si falta la dirección, Minka no responde o SP está cerrado")
     cu = sub.add_parser("cursos", help="cuadra los proyectos de cursos con el currículo y reparte sus fechas")
     cu.add_argument("--desde-timer", action="store_true", help="modo del timer: aplica y calla si SP está cerrado")
+    et = sub.add_parser("etiquetas", help="deja las etiquetas de SP con su regla: un tipo por tarea principal")
+    et.add_argument("--desde-timer", action="store_true", help="modo del timer: aplica y calla si SP está cerrado")
     pl = sub.add_parser("plugin", help="empaqueta el plugin de Super Productivity en un .zip para subirlo")
     t = sub.add_parser("timer", help="instala el timer systemd de usuario (cada hora)")
-    for s in (r, pn, ru, no, mk, cu, pl, t):
+    for s in (r, pn, ru, no, mk, cu, et, pl, t):
         s.add_argument("--aplicar", action="store_true", help="escribe (sin esto, solo simula)")
         s.add_argument("-v", "--verbose", action="store_true", help="más detalle en el registro")
     return p

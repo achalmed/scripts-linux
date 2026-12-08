@@ -13,6 +13,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from lib.etiquetas import ids_por_titulo
+
 URL = os.environ.get("SP_REST_URL", "http://127.0.0.1:3876")   # la variable solo la usan las pruebas
 TIMEOUT_S = 15
 PORTADORA = "Datos del registro de tiempo"
@@ -51,8 +53,12 @@ def notas(datos: dict) -> str:
 def nombres() -> tuple[dict[str, str], dict[str, str]]:
     """({proyecto en minúsculas: id}, {etiqueta en minúsculas: id}) de lo que existe en SP."""
     proyectos = {p["title"].lower(): p["id"] for p in _pedir("GET", "/projects") or [] if not p.get("isArchived")}
-    etiquetas = {t["title"].lower(): t["id"] for t in _pedir("GET", "/tags") or []}
-    return proyectos, etiquetas
+    return proyectos, ids_por_titulo(etiquetas())
+
+
+def etiquetas() -> list[dict]:
+    """Las etiquetas completas (con `taskIds`), las propias de SP incluidas."""
+    return _pedir("GET", "/tags") or []
 
 
 def proyectos() -> list[dict]:

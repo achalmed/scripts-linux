@@ -3,7 +3,8 @@
 Cada carril de `cursos:` (registro-tiempo.yml) es una fila de proyectos en orden y unos días de la semana con una sesión
 cada uno. Para cada proyecto: las tareas que ya tiene se emparejan con los temas de su currículo
 (`docencia/contenido/cursos/<id>/curso.yml`) por palabras del título; las emparejadas ganan en sus notas la línea
-«Currículo: …» (título, fechas y estimación del autor se conservan) y los temas que faltan se crean. Después se
+«Currículo: …» (título, fechas, estimación y etiquetas del autor se conservan) y los temas que faltan se crean con
+la etiqueta del carril; las etiquetas de lo que ya existe las ordena `main.py etiquetas` (lib/etiquetas.py). Después se
 reparten las sesiones: cada tarea pendiente ocupa tantas sesiones como su estimación restante, y su fecha es la de su
 última sesión, solo dentro del horizonte (`semanas`); lo que queda más allá va sin fecha. Correr la orden de nuevo
 recalcula desde hoy con lo que falte: si el autor se atrasa, las fechas se corren y no se acumulan vencidas.
@@ -126,10 +127,9 @@ def _mediana_ms(tareas: list[dict]) -> int:
     return est[len(est) // 2] if est else ESTIMADO_POR_DEFECTO_MIN * 60000
 
 
-def planear(carril: dict, tareas_por_proyecto: dict[str, list[dict]], carpeta_cursos: Path, etiquetas: dict[str, str],
+def planear(carril: dict, tareas_por_proyecto: dict[str, list[dict]], carpeta_cursos: Path,
             hoy: date, sesion_min: int, semanas: int) -> list[Paso]:
     """Los pasos de un carril con su fecha (o sin ella), sus cambios y lo que hay que crear."""
-    ids_tags = [etiquetas[e.lower()] for e in carril.get("etiquetas", []) if e.lower() in etiquetas]
     calendario = list(sesiones(hoy, carril.get("dias", []), semanas)) if carril.get("fechas", True) else []
     i_sesion = 0
     pasos: list[Paso] = []
@@ -155,23 +155,11 @@ def planear(carril: dict, tareas_por_proyecto: dict[str, list[dict]], carpeta_cu
             notas = t.get("notes") or ""
             if tm is not None and not _ya_enlazado(t, tm):
                 paso.cambios["notes"] = (notas.rstrip() + "\n\n" if notas.strip() else "") + tm.linea()
-            if ids_tags and sorted(t.get("tagIds") or []) != sorted(ids_tags):
-                paso.cambios["tagIds"] = ids_tags
             fecha_actual = t.get("dueDay") or ""
             if paso.dia != fecha_actual or t.get("dueWithTime"):
                 paso.cambios["dueDay"] = paso.dia or None
                 paso.cambios["dueWithTime"] = None
     return pasos
-
-
-def subtareas(carril: dict, tareas_por_proyecto: dict[str, list[dict]], etiquetas: dict[str, str]) -> list[tuple[dict, dict]]:
-    """Las subtareas de los cursos del carril con las etiquetas del carril (las de cada herramienta dejan de usarse)."""
-    ids_tags = sorted(etiquetas[e.lower()] for e in carril.get("etiquetas", []) if e.lower() in etiquetas)
-    if not ids_tags:
-        return []
-    return [(t, {"tagIds": ids_tags}) for p in carril.get("proyectos", [])
-            for t in tareas_por_proyecto.get(p["proyecto"], [])
-            if t.get("parentId") and sorted(i for i in t.get("tagIds") or [] if i != "TODAY") != ids_tags]
 
 
 RE_NUMERO = re.compile(r"^\s*(\d+(?:[.,]\d+)*)")

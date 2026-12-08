@@ -443,15 +443,62 @@ def test_cursos_planear_fechas_moviles_y_cambios(tmp_path):
                          "dueDay": "2025-01-01"},
                         {"id": "h", "title": "Teoría del consumidor II", "isDone": True}]}
     carril = {"dias": ["lun", "jue"], "etiquetas": ["estudio"], "proyectos": [{"proyecto": "Micro", "curriculo": ["micro-i"]}]}
-    pasos = cursos.planear(carril, tareas, tmp_path, {"estudio": "TE"}, date(2026, 10, 26), 60, 2)
+    pasos = cursos.planear(carril, tareas, tmp_path, date(2026, 10, 26), 60, 2)
     a = next(p for p in pasos if p.tarea and p.tarea["id"] == "a")
     nuevo = next(p for p in pasos if p.tarea is None)
     assert a.dia == "2026-10-29"           # 2 h = dos sesiones: lunes 26 y jueves 29
-    assert a.cambios["tagIds"] == ["TE"] and a.cambios["dueDay"] == "2026-10-29" and a.cambios["dueWithTime"] is None
+    assert a.cambios["dueDay"] == "2026-10-29" and a.cambios["dueWithTime"] is None
+    assert "tagIds" not in a.cambios, "las etiquetas de lo existente las ordena `etiquetas`, no `cursos`"
     assert "tema 1.1 «Teoría del consumidor»" in a.cambios["notes"]
     assert nuevo.tema.id == "1.2" and nuevo.dia == "2026-11-05"
     assert not any(p.tarea and p.tarea["id"] == "h" for p in pasos), "lo hecho no se reprograma"
     c = cursos.cuerpo_nuevo(nuevo, "P1", ["TE"])
     assert c["title"] == "Micro I · 1.2 Teoría del productor" and c["dueDay"] == "2026-11-05"
-    lejos = cursos.planear(carril, tareas, tmp_path, {"estudio": "TE"}, date(2026, 10, 26), 60, 0)
+    lejos = cursos.planear(carril, tareas, tmp_path, date(2026, 10, 26), 60, 0)
     assert all(not p.dia for p in lejos if p.tarea is None), "fuera del horizonte, sin fecha"
+
+
+# --------------------------------------------------------------------------- etiquetas
+
+ETIQUETAS_CFG = {"tipos": {"estudio": "", "lectura": "", "escritura": "", "bienestar": "", "admin": ""},
+                 "por_proyecto": {"Tesis": "escritura", "Mi rutina": "admin", "Inbox": None}, "resto": "estudio",
+                 "equivalencias": {"lecturas": "lectura"}, "por_titulo": {"Ejercicio": "bienestar"}}
+ETIQUETAS_SP = [{"id": "E1", "title": "estudio", "taskIds": ["a", "b", "c"]}, {"id": "E2", "title": "Estudio", "taskIds": []},
+                {"id": "L", "title": "lectura"}, {"id": "W", "title": "escritura"}, {"id": "B", "title": "bienestar"},
+                {"id": "A", "title": "admin"}, {"id": "V", "title": "lecturas"}, {"id": "PY", "title": "python"},
+                {"id": "TODAY", "title": "Today"}, {"id": "EM_URGENT", "title": "urgent"}]
+
+
+def test_etiquetas_un_tipo_por_tarea_y_ninguno_en_subtareas():
+    from lib import etiquetas
+    proyectos = {"PT": "Tesis", "PR": "Mi rutina", "PC": "Python", "PI": "Inbox"}
+    tareas = [
+        {"id": "a", "title": "Capítulo 2", "projectId": "PT", "tagIds": ["E1", "EM_URGENT"]},   # tipo puesto a mano: se respeta
+        {"id": "b", "title": "Unidad 1", "projectId": "PC", "tagIds": ["PY", "E1"]},             # sobra la vieja
+        {"id": "c", "title": "Leer cap. 3", "projectId": "PC", "tagIds": ["V"]},                 # equivalencia
+        {"id": "d", "title": "Ejercicio físico", "projectId": "PR", "tagIds": []},                # por título
+        {"id": "e", "title": "Planificación del día", "projectId": "PR", "tagIds": []},           # por proyecto
+        {"id": "f", "title": "1.1 Variables", "projectId": "PC", "parentId": "b", "tagIds": ["PY", "TODAY"]},
+        {"id": "g", "title": "Idea suelta", "projectId": "PI", "tagIds": []},                    # bandeja: sin tipo
+    ]
+    cambios = {c.tarea["id"]: c for c in etiquetas.planear(tareas, proyectos, ETIQUETAS_SP, ETIQUETAS_CFG)}
+    assert "a" not in cambios and "g" not in cambios
+    assert cambios["b"].tag_ids == ["E1"] and cambios["c"].tag_ids == ["L"]
+    assert cambios["d"].tag_ids == ["B"] and cambios["e"].tag_ids == ["A"]
+    assert cambios["f"].tag_ids == ["TODAY"], "la subtarea hereda: solo conserva las de SP"
+    r = etiquetas.resumen(tareas, list(cambios.values()), ETIQUETAS_SP, ETIQUETAS_CFG)
+    assert [t["id"] for t in r["sobran"]] == ["E2", "V", "PY"], "la copia repetida también sobra"
+    assert r["faltan"] == [] and r["por_tipo"]["estudio"] == 2
+    assert not etiquetas.planear([t | {"tagIds": cambios[t["id"]].tag_ids} if t["id"] in cambios else t for t in tareas],
+                                 proyectos, ETIQUETAS_SP, ETIQUETAS_CFG), "una segunda pasada no cambia nada"
+
+
+def test_sp_subtarea_cuenta_con_la_etiqueta_de_su_madre(tmp_path):
+    ruta = tmp_path / "sync-data.json"
+    fabricar_sp(ruta)
+    texto = base64.b64decode(ruta.read_text()[7:])
+    datos = json.loads(gzip.decompress(texto))
+    tareas = datos["state"]["task"]["entities"]
+    tareas["madre"]["tagIds"], tareas["hija"]["tagIds"] = ["T1"], []
+    ruta.write_text(json.dumps(datos), encoding="utf-8")
+    assert superproductivity.leer(ruta, "2026-10-20", "Registro automático")["2026-10-24"]["etiquetas"] == {"escritura": 90}

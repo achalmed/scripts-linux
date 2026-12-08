@@ -7,13 +7,13 @@ estado: activo
 <!-- suite:inicio -->
 **Suite `registro_tiempo`** · objetivo *personal* · estado *borrador* · python · interfaz cli
 
-Reúne el tiempo de KOReader, Zotero, ActivityWatch y Super Productivity en el vault, y crea en Super Productivity la rutina diaria, los cursos con su currículo y fechas, las tareas de lectura de las notas y las del despacho asignadas al autor en Minka.
+Reúne el tiempo de KOReader, Zotero, ActivityWatch y Super Productivity en el vault, y crea en Super Productivity la rutina diaria, los cursos con su currículo y fechas, las tareas de lectura de las notas y las del despacho asignadas al autor en Minka, con una sola regla de etiquetas.
 
 - Escribe en: vault, archivos, sistema · simula por defecto: sí
 - Entrada: tareas/registro-tiempo.yml (categorías, metas y estructura propuesta)
 - Depende de: python3 (con PyYAML), core/env.py, core/py-common/logger.py, Super Productivity 18 con la API REST local activada (opcional), ActivityWatch o awatcher (opcional), Minka con «mis tareas» (GET /api/tareas/mias.json) y su dirección en $DESPACHO_DIR/operaciones/minka/.env (opcional)
 - Timer: `registro-tiempo.timer`
-- Nota: El plugin de plugin-sp/ se sube a mano en Super Productivity (Ajustes → Plugins); la suite solo lo empaqueta. `main.py minka --aplicar` trae las tareas de Minka (también lo corre el timer). `planificar` y `timer` están en el README.
+- Nota: El plugin de plugin-sp/ se sube a mano en Super Productivity (Ajustes → Plugins); la suite solo lo empaqueta (`main.py plugin --aplicar`). `main.py minka --aplicar` trae las tareas de Minka (también lo corre el timer). `planificar`, `plugin` y `timer` están en el README.
 
 Comandos:
 
@@ -23,7 +23,7 @@ main.py rutina --aplicar
 main.py cursos --aplicar
 main.py notas --aplicar
 main.py minka --aplicar
-main.py plugin --aplicar
+main.py etiquetas --aplicar
 ```
 
 <sub>Bloque generado desde `suite.yml` por `core/suites.py generar` (2026-10-26); no se edita a mano.</sub>
@@ -50,7 +50,9 @@ horizonte que se recalcula (plan móvil); antes de cambiar nada deja una copia e
 `notas` convierte las notas del vault en tareas de lectura que se cronometran una a una. `planificar` hace el camino inverso: un plan en sintaxis corta (del vault o del skill
 `productividad-personal`) se vuelve tareas de Super Productivity sin copiar y pegar. `minka` trae al proyecto «Trabajo»
 las tareas del despacho que Minka te asigna, con su estado y su plazo, y marca hechas las que se cierran allá (la
-puesta en marcha y el porqué, en `meta/docs/super-productivity.md`).
+puesta en marcha y el porqué, en `meta/docs/super-productivity.md`). `etiquetas` mantiene una sola regla: el proyecto
+dice qué es (el curso, el cliente), la etiqueta qué clase de trabajo, de una lista de ocho (`etiquetas.tipos`); cada
+tarea principal lleva exactamente una y las subtareas ninguna (heredan la de su madre, también en la nota semanal).
 
 ## Uso
 
@@ -66,6 +68,8 @@ python3 main.py notas                         # simula: las notas de `notas_a_sp
 python3 main.py notas --aplicar               # una tarea por carpeta y una subtarea por nota, con su enlace a Obsidian
 python3 main.py minka                         # simula: qué tareas de Minka crearía o cambiaría en SP
 python3 main.py minka --aplicar               # las deja en SP; no repite, cierra las cerradas (también lo corre el timer)
+python3 main.py etiquetas                     # simula: qué tareas cambian de etiqueta y qué etiquetas sobran
+python3 main.py etiquetas --aplicar           # un tipo por tarea principal, ninguno en subtareas (copia previa en datos/)
 python3 main.py planificar plan.txt           # simula: qué tareas crearía y con qué campos
 python3 main.py planificar plan.txt --aplicar # las crea por la API REST (SP abierto)
 python3 main.py plugin --aplicar              # empaqueta plugin-sp/ en dist/registro-tiempo-sp.zip (ignorado por git)
@@ -107,6 +111,7 @@ estructura_sp:                # lo que el panel del plugin propone y aplica tras
 `core/env.py`), `koreader.py`, `zotero.py`, `activitywatch.py`, `superproductivity.py` (fuentes), `clasificar.py`
 (categorías), `recoger.py` (una pasada), `registro.py` (historial y datos para SP), `informe.py` (nota semanal),
 `plan.py` (sintaxis corta → campos), `sp_rest.py` (API REST de SP), `minka.py` (las tareas de Minka → SP),
+`rutina.py`, `cursos.py`, `notas.py` (lo que se crea en SP), `etiquetas.py` (la regla de etiquetas),
 `instalar.py` (zip y timer), `validator.py`,
 `cli.py`, `logger.py` · `plugin-sp/` (el plugin: `manifest.json`, `plugin.js`, `index.html`, `icon.svg`) ·
 `systemd/` (plantillas del servicio y el timer).
@@ -120,6 +125,8 @@ estructura_sp:                # lo que el panel del plugin propone y aplica tras
 - **Sin ActivityWatch no hay tiempo de pantalla**: Zen borra su historial al cerrar y Firefox no guarda duraciones.
 - **La API REST no crea etiquetas ni proyectos**: `planificar` avisa y omite lo que no existe; los crea el plugin
   desde `estructura_sp`.
+- **Nada de fuera borra una etiqueta en SP 18.10**: ni la API REST ni los plugins tienen cómo. `etiquetas` deja vacías
+  las que sobran y las lista; se borran en SP (o con una importación de copia, ver `meta/docs/super-productivity.md`).
 - **En Super Productivity 18.10 un plugin subido a mano no puede ejecutar Node** (solo los incluidos): por eso los
   datos llegan por la API REST y no por archivo.
 - **Las recurrentes nativas de SP no se tocan**: la API no las edita. Las viejas se borran a mano para que no dupliquen

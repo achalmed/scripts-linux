@@ -57,7 +57,9 @@ def leer(ruta: Path, desde: str, excluir_proyecto: str) -> dict[str, dict]:
     etiquetas = {k: v.get("title", k) for k, v in estado.get("tag", {}).get("entities", {}).items()}
     dias: dict[str, dict] = defaultdict(lambda: {"proyectos": {}, "etiquetas": {}, "hechas": [], "total_min": 0.0})
     vistos: set[str] = set()
-    for t in _tareas(datos):
+    todas = list(_tareas(datos))
+    tags_de = {t.get("id"): t.get("tagIds") or [] for t in todas}   # una subtarea cuenta con la etiqueta de su madre
+    for t in todas:
         if t.get("id") in vistos:
             continue
         vistos.add(t.get("id"))
@@ -78,7 +80,7 @@ def leer(ruta: Path, desde: str, excluir_proyecto: str) -> dict[str, dict]:
             minutos = ms / 60000
             d = dias[dia]
             d["proyectos"][proyecto] = round(d["proyectos"].get(proyecto, 0) + minutos, 1)
-            for tid in t.get("tagIds", []):
+            for tid in dict.fromkeys((t.get("tagIds") or []) + tags_de.get(t.get("parentId"), [])):
                 if tid == "TODAY":   # etiqueta del sistema («Hoy»), no una categoría del autor
                     continue
                 nombre = etiquetas.get(tid, tid)

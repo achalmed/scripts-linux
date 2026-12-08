@@ -9,6 +9,7 @@ Solo orquestación; la lógica vive en lib/:
   4. Orden:
        recoger -> fuentes a registros (lib/recoger.py), historial y para-sp.json (lib/registro.py),
                   nota semanal (lib/informe.py)
+       etiquetas -> un tipo por tarea principal, ninguno en las subtareas (lib/etiquetas.py)
        plugin  -> .zip del plugin de Super Productivity (lib/instalar.py)
        timer   -> unidades systemd de usuario (lib/instalar.py)
   5. Resumen. Sin --aplicar nada se escribe.
@@ -23,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # corre desde cualquie
 
 import config
 from lib import cursos, entorno, informe, instalar, minka, notas, plan, recoger, registro, rutina, sp_rest, validator
+from lib import etiquetas as regla_etiquetas   # «etiquetas» ya nombra el mapa {título: id} en otras órdenes
 from lib.cli import build_argument_parser
 from lib.logger import setup_logger
 
@@ -214,26 +216,21 @@ def _cursos(args, usuario: dict, log) -> int:
             log.warning("carril %s: el proyecto «%s» no existe en SP; se salta", carril.get("nombre"), f)
         carril = {**carril, "proyectos": [p for p in carril.get("proyectos", []) if p["proyecto"] not in faltan]}
         tareas_c = {p["proyecto"]: por_titulo.get(p["proyecto"].lower(), []) for p in carril["proyectos"]}
-        pasos = cursos.planear(carril, tareas_c, carpeta, etiquetas, hoy, int(cfg.get("sesion_min", 60)),
+        pasos = cursos.planear(carril, tareas_c, carpeta, hoy, int(cfg.get("sesion_min", 60)),
                                int(cfg.get("semanas", 8)))
-        subs = cursos.subtareas(carril, tareas_c, etiquetas)
-        pasos += [cursos.Paso(proyecto="", tarea=t, cambios=c) for t, c in subs]
-        if subs:
-            log.info("carril %s: %d subtareas pasan a las etiquetas del carril", carril.get("nombre"), len(subs))
         todos.append((carril, pasos))
-        principales = [p for p in pasos if p.proyecto]   # sin las subtareas que solo cambian de etiqueta
-        nuevos = [p for p in principales if p.tarea is None]
+        nuevos = [p for p in pasos if p.tarea is None]
         cambios = [p for p in pasos if p.tarea is not None and p.cambios]
-        fechados = [p for p in principales if p.dia]
+        fechados = [p for p in pasos if p.dia]
         log.info("carril %s (%s): %d pendientes · %d con fecha hasta %s · %d temas por crear · %d tareas con cambios",
                  carril.get("nombre"), " ".join(carril.get("dias", [])) if isinstance(carril.get("dias"), list)
-                 else carril.get("dias", ""), len(principales), len(fechados), fechados[-1].dia if fechados else "—",
+                 else carril.get("dias", ""), len(pasos), len(fechados), fechados[-1].dia if fechados else "—",
                  len(nuevos), len(cambios))
         for p in fechados[:6]:
             log.info("   %s · %s · %s", p.dia, p.proyecto,
                      p.tarea["title"] if p.tarea else f"(nuevo) {p.tema.titulo_curso} · {p.tema.id} {p.tema.titulo}")
     if not aplicar:
-        log.info("[SIMULACIÓN] nada se escribió; con --aplicar se crean los temas y se cambian notas, etiquetas y fechas")
+        log.info("[SIMULACIÓN] nada se escribió; con --aplicar se crean los temas y se cambian notas y fechas")
         return config.EXIT_OK
     respaldo = entorno.carpeta_datos() / f"respaldo-cursos-{datetime.now():%Y-%m-%d_%H%M%S}.json"
     if any(p.tarea is not None and p.cambios for _, pasos in todos for p in pasos):
@@ -251,6 +248,48 @@ def _cursos(args, usuario: dict, log) -> int:
                 sp_rest.cambiar(p.tarea["id"], p.cambios)
                 cambiadas += 1
     log.info("cursos: %d temas creados y %d tareas actualizadas", creadas, cambiadas)
+    return config.EXIT_OK
+
+
+def _etiquetas(args, usuario: dict, log) -> int:
+    """Una sola regla de etiquetas (lib/etiquetas.py): un tipo por tarea principal, ninguno en las subtareas."""
+    cfg = usuario.get("etiquetas") or {}
+    if not cfg.get("tipos"):
+        log.error("no hay `etiquetas.tipos` en %s", entorno.archivo_usuario())
+        return config.EXIT_USO
+    aplicar = args.aplicar or args.desde_timer
+    try:
+        tags = sp_rest.etiquetas()
+        proyectos = {p["id"]: p["title"] for p in sp_rest.proyectos()}
+        tareas = sp_rest.tareas()
+    except sp_rest.NoDisponible as e:
+        (log.info if args.desde_timer else log.error)("Super Productivity: %s", e)
+        return config.EXIT_OK if args.desde_timer else config.EXIT_GENERAL
+    cambios = regla_etiquetas.planear(tareas, proyectos, tags, cfg)
+    r = regla_etiquetas.resumen(tareas, cambios, tags, cfg)
+    for t in r["faltan"]:
+        log.warning("falta la etiqueta «%s» en SP: la crea el plugin desde estructura_sp.etiquetas", t)
+    log.info("etiquetas: %d tareas principales y %d subtareas por ordenar; quedan %s",
+             sum(1 for c in cambios if not c.tarea.get("parentId")), sum(1 for c in cambios if c.tarea.get("parentId")),
+             ", ".join(f"{k} {v}" for k, v in r["por_tipo"].items()) or "—")
+    if r["sobran"]:
+        log.info("%d etiquetas fuera de la regla (bórralas en SP; ninguna tarea activa las usa después de aplicar): %s",
+                 len(r["sobran"]), ", ".join(t["title"] + (" (copia repetida)" if t["title"].lower() in
+                                                             {k.lower() for k in cfg["tipos"]} else "")
+                                                for t in r["sobran"]))
+    if not aplicar:
+        for c in cambios[:12]:
+            log.info("[SIMULACIÓN] «%s» → %s", c.tarea["title"][:60], c.tipo or "sin etiqueta (subtarea o sin tipo)")
+        return config.EXIT_OK
+    if cambios:
+        respaldo = entorno.carpeta_datos() / f"respaldo-etiquetas-{datetime.now():%Y-%m-%d_%H%M%S}.json"
+        registro.escribir_json(respaldo, {"tareas": [{"id": c.tarea["id"], "title": c.tarea["title"],
+                                                      "tagIds": c.tarea.get("tagIds") or []} for c in cambios]},
+                               "etiquetas de cada tarea antes de `main.py etiquetas`")
+        log.info("copia previa: %s", respaldo)
+    for c in cambios:
+        sp_rest.cambiar(c.tarea["id"], {"tagIds": c.tag_ids})
+    log.info("etiquetas: %d tareas ordenadas", len(cambios))
     return config.EXIT_OK
 
 
@@ -329,6 +368,8 @@ def main() -> int:
         return _minka(args, log)
     if args.orden == "cursos":
         return _cursos(args, usuario, log)
+    if args.orden == "etiquetas":
+        return _etiquetas(args, usuario, log)
     if args.orden == "plugin":
         destino = instalar.SUITE / "dist" / config.NOMBRE_ZIP_PLUGIN   # visible e ignorado por git; se rearma de plugin-sp/
         try:
